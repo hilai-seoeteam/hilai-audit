@@ -43,7 +43,6 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <div class="flex items-center gap-2">
-            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-white/20 tracking-wide">20260901版 v3</span>
             <h1 class="text-base sm:text-lg font-bold tracking-tight">漢來美食｜服務稽核檢視表</h1>
           </div>
           <p class="text-xs text-white/80 mt-0.5" id="headerSubtitle">尚未選擇品牌與分店 ｜ 分店自評</p>
@@ -128,7 +127,7 @@
             <input type="date" id="inspectionDate" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-stone-600 mb-1">電話檢視日期／時間</label>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">電話檢視日期／時間 <span class="text-red-600">*</span></label>
             <input type="text" id="phoneCheckDate" placeholder="例：2026/12/07 11:30" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]" />
           </div>
           <div>
@@ -136,11 +135,11 @@
             <input type="text" id="inspector" placeholder="請輸入檢視者姓名" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-stone-600 mb-1">值班主管</label>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">值班主管 <span class="text-red-600">*</span></label>
             <input type="text" id="dutyManager" placeholder="請輸入值班主管姓名" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]" />
           </div>
           <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-stone-600 mb-1">最高主管</label>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">最高主管 <span class="text-red-600">*</span></label>
             <input type="text" id="topManager" placeholder="請輸入店最高主管姓名" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]" />
           </div>
         </div>
@@ -386,6 +385,10 @@
     </section>
 
   </main>
+
+  <footer class="max-w-4xl mx-auto px-3 sm:px-5 pt-4 pb-6 text-right text-xs text-stone-400">
+    表單版本：20260901版
+  </footer>
 
   <!-- In-page Modal for Feedback / Preview Result -->
   <div id="resultModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
@@ -1970,7 +1973,10 @@
       if (!document.getElementById('brandSelect').value) missing.push('品牌');
       if (!document.getElementById('storeSelect').value) missing.push('分店');
       if (!document.getElementById('inspectionDate').value) missing.push('現場檢視日期');
+      if (!document.getElementById('phoneCheckDate').value.trim()) missing.push('電話檢視日期／時間');
       if (!document.getElementById('inspector').value.trim()) missing.push('檢視者');
+      if (!document.getElementById('dutyManager').value.trim()) missing.push('值班主管');
+      if (!document.getElementById('topManager').value.trim()) missing.push('最高主管');
       if (missing.length > 0) {
         showModal('請先完成基本資料填寫', `<p>切換至後續頁面之前，請先填寫以下必填欄位：</p><p class="font-bold text-[#6B1D2F] mt-1">${missing.join('、')}</p>`);
         return false;
@@ -2402,8 +2408,7 @@
       const inspector = document.getElementById('inspector').value.trim();
       const inspectionDate = document.getElementById('inspectionDate').value;
 
-      if (!brand || !store || !inspector || !inspectionDate) {
-        showModal('資料尚未完整', '<p>請先至「基本資料」分頁填寫 <b>品牌、分店、現場檢視日期與檢視者</b>。</p>');
+      if (!validateBasicInfo()) {
         return;
       }
 
