@@ -43,7 +43,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <div class="flex items-center gap-2">
-            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-white/20 tracking-wide">20260901版 GAS</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-white/20 tracking-wide">20260901版 v3</span>
             <h1 class="text-base sm:text-lg font-bold tracking-tight">漢來美食｜服務稽核檢視表</h1>
           </div>
           <p class="text-xs text-white/80 mt-0.5" id="headerSubtitle">尚未選擇品牌與分店 ｜ 分店自評</p>
@@ -401,8 +401,1439 @@
     </div>
   </div>
 
+  <script id="audit-data" type="application/json">
+{
+  "brandsStores": {
+    "漢來蔬食": [
+      "台北忠孝SOGO店",
+      "台中廣三SOGO店",
+      "台南南紡店",
+      "高雄漢神巨蛋店",
+      "高雄佛館店"
+    ],
+    "樂蔬": [
+      "台中漢神洲際店"
+    ],
+    "漢來上海湯包": [
+      "台北LaLaport南港店",
+      "台北Dream Plaza店",
+      "桃園台茂店",
+      "新竹遠百竹北店",
+      "台中漢神洲際店",
+      "台南南紡店",
+      "台南誠品台南店",
+      "高雄夢時代店",
+      "紅陶-高雄漢來店"
+    ],
+    "溜溜酸菜魚": [
+      "桃園中壢SOGO店",
+      "高雄SOGO店",
+      "高雄夢時代店"
+    ],
+    "上菜片皮鴨": [
+      "桃園台茂店",
+      "新竹遠百竹北店",
+      "高雄夢時代店"
+    ],
+    "漢來軒": [
+      "台中廣三SOGO店"
+    ],
+    "常粵": [
+      "高雄富民店"
+    ]
+  },
+  "cleaningSections": [
+    {
+      "code": "A",
+      "name": "大門領檯",
+      "title": "A.大門領檯(18項)",
+      "maxScore": 20,
+      "items": [
+        {
+          "id": "C_A_1",
+          "category": "環境檢視",
+          "num": 1,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "候位椅/黑龍柱：乾淨，效能完好、無損壞及搖晃、擺放整齊"
+        },
+        {
+          "id": "C_A_2",
+          "category": "環境檢視",
+          "num": 2,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "門外走廊/入口處/櫃台前玄關乾淨"
+        },
+        {
+          "id": "C_A_3",
+          "category": "環境檢視",
+          "num": 3,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "外圍牆面/盆栽/裝飾/裝潢：乾淨、外觀完好"
+        },
+        {
+          "id": "C_A_4",
+          "category": "環境檢視",
+          "num": 4,
+          "isCritical": true,
+          "deduction": 4,
+          "text": "窗戶/窗台/玻璃/鋁框大門/拉門/手把/雨棚/自動門：乾淨、效能完好"
+        },
+        {
+          "id": "C_A_5",
+          "category": "環境檢視",
+          "num": 5,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "營業時間看板(架)：營業時間正確、無破損、零件無短少、效能完好"
+        },
+        {
+          "id": "C_A_6",
+          "category": "環境檢視",
+          "num": 6,
+          "isCritical": true,
+          "deduction": 4,
+          "text": "張貼招募/行銷活動海報/賣場文宣：需平行張貼，並使用透明膠帶整齊黏貼"
+        },
+        {
+          "id": "C_A_7",
+          "category": "物品陳列",
+          "num": 1,
+          "isCritical": true,
+          "deduction": 4,
+          "text": "Stand menu/壓克力板/架：乾淨、效能完好；不擺放其他菜單；Menu為最新版本"
+        },
+        {
+          "id": "C_A_8",
+          "category": "物品陳列",
+          "num": 2,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "人形立牌/行銷活動展/百貨POP展示架：乾淨、效能完好、完整站立"
+        },
+        {
+          "id": "C_A_9",
+          "category": "物品陳列",
+          "num": 3,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "準備中/引導標示/公告：乾淨、效能完好，擺放時間正確，皆使用公司公版，無手寫或自製告示"
+        },
+        {
+          "id": "C_A_10",
+          "category": "物品陳列",
+          "num": 4,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "候位取號機/候位出單機/底座：乾淨、效能完好、無自行黏貼標籤告示"
+        },
+        {
+          "id": "C_A_11",
+          "category": "物品陳列",
+          "num": 5,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "傘桶/架：乾淨（愛心傘上限擺放3支）、效能完好；非雨天應收納而非常態性擺放、傘套安全量為6分滿（街邊店）"
+        },
+        {
+          "id": "C_A_12",
+          "category": "招牌",
+          "num": 1,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "招牌：乾淨、效能完好、文字完整無歪斜脫落"
+        },
+        {
+          "id": "C_A_13",
+          "category": "招牌",
+          "num": 2,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "燈管：效能完好、亮度平均"
+        },
+        {
+          "id": "C_A_14",
+          "category": "燈箱 形象輸出",
+          "num": 1,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "燈箱片/貼圖/電視播放器：乾淨、效能完好"
+        },
+        {
+          "id": "C_A_15",
+          "category": "燈箱 形象輸出",
+          "num": 2,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "燈管顏色：正確且亮度平均，效能完好"
+        },
+        {
+          "id": "C_A_16",
+          "category": "領位台",
+          "num": 1,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "外部乾淨、無影響品牌形象之雜物及貼紙（除特定店別外）、效能完好"
+        },
+        {
+          "id": "C_A_17",
+          "category": "領位台",
+          "num": 2,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "菜單：乾淨、效能完好、擺放整齊、不可自行塗改或製作菜單"
+        },
+        {
+          "id": "C_A_18",
+          "category": "領位台",
+          "num": 3,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "只陳列設定之物品，無擺放筆筒與非公司提供之擺設；名片架：乾淨、效能完好；無使用紙箱/盒收納物品"
+        }
+      ]
+    },
+    {
+      "code": "B",
+      "name": "收銀櫃檯",
+      "title": "B.收銀櫃檯(10項)",
+      "maxScore": 12,
+      "items": [
+        {
+          "id": "C_B_1",
+          "category": "收銀陳列",
+          "num": 1,
+          "isCritical": true,
+          "deduction": 4,
+          "text": "門片/檯面/櫃內/抽屜：乾淨、效能完好、物品擺放整齊且無使用紙箱/盒收納物品；無擺放飲料、非公務用品、雜物(員工物品應專區放置)"
+        },
+        {
+          "id": "C_B_2",
+          "category": "收銀陳列",
+          "num": 2,
+          "isCritical": true,
+          "deduction": 4,
+          "text": "無張貼、外露業績資料、政策訊息等公司資訊；檯面張貼紙條，需整齊且不可讓顧客看到；無擺放非公司提供之擺設"
+        },
+        {
+          "id": "C_B_3",
+          "category": "收銀陳列",
+          "num": 3,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "百貨或集團廣告文宣/結帳設備/刷卡機：擺放整齊、保持檯面整潔；顧客遺失物需妥善規劃專區擺放"
+        },
+        {
+          "id": "C_B_4",
+          "category": "收銀陳列",
+          "num": 4,
+          "isCritical": true,
+          "deduction": 4,
+          "text": "小費箱：乾淨、效能完好，不張貼任何貼紙或裝飾物，上方僅擺放店卡、牙籤，且數量需充足"
+        },
+        {
+          "id": "C_B_5",
+          "category": "收銀陳列",
+          "num": 5,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "垃圾桶：乾淨、無異味、效能完好"
+        },
+        {
+          "id": "C_B_6",
+          "category": "音響/音箱",
+          "num": 1,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "音響設備：乾淨、效能完好"
+        },
+        {
+          "id": "C_B_7",
+          "category": "音響/音箱",
+          "num": 2,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "音樂音量播放適中"
+        },
+        {
+          "id": "C_B_8",
+          "category": "電話/無線",
+          "num": 1,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "乾淨、外觀無黏貼紙條及標籤、效能完好、線路收納整齊"
+        },
+        {
+          "id": "C_B_9",
+          "category": "對講機",
+          "num": 1,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "乾淨、效能完好、線路收納整齊"
+        },
+        {
+          "id": "C_B_10",
+          "category": "POS系統",
+          "num": 1,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "電腦主機/螢幕/收銀機/出單機/POS機：乾淨、效能完好、線路收納整齊"
+        }
+      ]
+    },
+    {
+      "code": "C",
+      "name": "備餐檯",
+      "title": "C.備餐檯(6項)",
+      "maxScore": 8,
+      "items": [
+        {
+          "id": "C_C_1",
+          "category": "備餐檯",
+          "num": 1,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "門片/檯面/櫃內/抽屜：乾淨、效能完好、物品擺放整齊、無堆放雜物；紙條/表格：張貼整齊，且不可讓顧客看到"
+        },
+        {
+          "id": "C_C_2",
+          "category": "備餐檯",
+          "num": 2,
+          "isCritical": true,
+          "deduction": 4,
+          "text": "餐具/物品/容器：乾淨、乾燥、效能完好、擺放整齊，無使用紙箱/盒收納物品；帳夾：乾淨、效能完好、擺放整齊"
+        },
+        {
+          "id": "C_C_3",
+          "category": "備餐檯",
+          "num": 3,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "保溫壺/加水壺：乾淨、不油膩，效能完好"
+        },
+        {
+          "id": "C_C_4",
+          "category": "備餐檯",
+          "num": 4,
+          "isCritical": true,
+          "deduction": 4,
+          "text": "酒精(瓶)：乾淨、效能完好、不與餐具/食材/耗材擺放；清潔用口布/抹布：乾淨，整齊擺放於專用盒內；營業時間無擺放其他清潔劑"
+        },
+        {
+          "id": "C_C_5",
+          "category": "備餐檯",
+          "num": 5,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "垃圾桶：乾淨、無異味、效能完好"
+        },
+        {
+          "id": "C_C_6",
+          "category": "POS系統",
+          "num": 1,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "電腦主機/螢幕/收銀機/出單機/POS機：乾淨、效能完好、線路收納整齊"
+        }
+      ]
+    },
+    {
+      "code": "D",
+      "name": "客席區",
+      "title": "D.客席區(18項)",
+      "maxScore": 20,
+      "items": [
+        {
+          "id": "C_D_1",
+          "category": "環境檢視",
+          "num": 1,
+          "isCritical": true,
+          "deduction": 4,
+          "text": "客席地板/地墊：乾燥、乾淨；檯階處的止滑條效能完好"
+        },
+        {
+          "id": "C_D_2",
+          "category": "環境檢視",
+          "num": 2,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "牆壁/牆磚/圍欄/壁紙/鏡面/玻璃/窗台：乾淨、效能完好"
+        },
+        {
+          "id": "C_D_3",
+          "category": "環境檢視",
+          "num": 3,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "窗簾/門簾：乾淨、效能完好、平均垂落至地面"
+        },
+        {
+          "id": "C_D_4",
+          "category": "環境檢視",
+          "num": 4,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "出風口/天花板/燈形裝飾物：乾淨、效能完好、無漏水、無直吹客席"
+        },
+        {
+          "id": "C_D_5",
+          "category": "環境檢視",
+          "num": 5,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "收納木櫃/三層推車/機器人：乾淨、物品擺放整齊不凌亂、效能完好"
+        },
+        {
+          "id": "C_D_6",
+          "category": "環境檢視",
+          "num": 6,
+          "isCritical": true,
+          "deduction": 4,
+          "text": "無擺放非營運相關之物品、雜物"
+        },
+        {
+          "id": "C_D_7",
+          "category": "設桌",
+          "num": 1,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "立牌/餐巾紙架（盤）/服務鈴：乾淨、效能完好（餐巾紙平整沒有皺褶且數量充足）"
+        },
+        {
+          "id": "C_D_8",
+          "category": "設桌",
+          "num": 2,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "兒童椅：乾淨、效能完好、擺放整齊，堆疊高度不超過3張，且須擺放於角落或特定規範區域，不擺放於門面"
+        },
+        {
+          "id": "C_D_9",
+          "category": "設桌",
+          "num": 3,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "客用桌/椅：無高低差、無搖晃、排列整齊，靠攏後呈一直線"
+        },
+        {
+          "id": "C_D_10",
+          "category": "設桌",
+          "num": 4,
+          "isCritical": true,
+          "deduction": 4,
+          "text": "餐具/餐盤/水杯：乾淨、無落塵、無缺角"
+        },
+        {
+          "id": "C_D_11",
+          "category": "桌椅/沙發",
+          "num": 1,
+          "isCritical": true,
+          "deduction": 4,
+          "text": "客用桌/椅：乾淨、效能完好、無倒放及堆疊；靠墊：拍鬆、整齊擺放"
+        },
+        {
+          "id": "C_D_12",
+          "category": "桌椅/沙發",
+          "num": 2,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "沙發皮面：乾淨、平整、無皺褶、無大面積汙損、縫隙無夾帶食物碎屑及毛髮等異物、效能完好；後方平台/周遭檯面：乾淨、效能完好"
+        },
+        {
+          "id": "C_D_13",
+          "category": "燈具 間接照明",
+          "num": 1,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "燈具/間接照明燈：乾淨、效能完好"
+        },
+        {
+          "id": "C_D_14",
+          "category": "燈具 間接照明",
+          "num": 2,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "客席燈光照射桌面正中央"
+        },
+        {
+          "id": "C_D_15",
+          "category": "畫飾、壁飾",
+          "num": 1,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "乾淨、效能完好、牢固、無掉漆；電子畫框的畫面完整無出現線條"
+        },
+        {
+          "id": "C_D_16",
+          "category": "滅火器",
+          "num": 1,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "乾淨、效能完好、未過期、壓力正常"
+        },
+        {
+          "id": "C_D_17",
+          "category": "冷氣",
+          "num": 1,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "冷氣設備效能完好"
+        },
+        {
+          "id": "C_D_18",
+          "category": "冷氣",
+          "num": 2,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "溫度22-24℃，濕度適中，空氣流通無異味（賣場店依商場設定溫度為主）"
+        }
+      ]
+    },
+    {
+      "code": "E",
+      "name": "吧台菜口",
+      "title": "E.吧台菜口(18項)",
+      "maxScore": 20,
+      "items": [
+        {
+          "id": "C_E_1",
+          "category": "環境檢視",
+          "num": 1,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "牆壁/牆磚/地磚/鏡面/玻璃：乾淨、效能完好；工作區域/冰箱不張貼、吊掛作業看板/告示/紙條"
+        },
+        {
+          "id": "C_E_2",
+          "category": "環境檢視",
+          "num": 2,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "出風口/天花板/燈具：乾淨、效能完好、無漏水"
+        },
+        {
+          "id": "C_E_3",
+          "category": "環境檢視",
+          "num": 3,
+          "isCritical": true,
+          "deduction": 4,
+          "text": "地板：乾燥、乾淨、排水口無堵塞、無回收物品囤積（若餐期有積水，須立即處理，且有擺放小心地滑之告示）"
+        },
+        {
+          "id": "C_E_4",
+          "category": "環境檢視",
+          "num": 4,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "入口處有地墊防滑、乾淨"
+        },
+        {
+          "id": "C_E_5",
+          "category": "環境檢視",
+          "num": 5,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "洗手精/水龍頭/水槽：乾淨、效能完好；有使用水槽濾網；清潔劑有清楚標示，無潮濕發霉狀況"
+        },
+        {
+          "id": "C_E_6",
+          "category": "物品陳列",
+          "num": 1,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "工作檯面/層架上之物品與器具：乾淨、效能完好、擺放整齊、無影響品牌形象之雜物/飲料/私人物品；酒精(瓶)不與餐具/食材/耗材擺放"
+        },
+        {
+          "id": "C_E_7",
+          "category": "物品陳列",
+          "num": 2,
+          "isCritical": true,
+          "deduction": 4,
+          "text": "檯面上放置之罐裝飲料，保持乾淨整齊，依照保存日期先進先出擺放"
+        },
+        {
+          "id": "C_E_8",
+          "category": "物品陳列",
+          "num": 3,
+          "isCritical": true,
+          "deduction": 4,
+          "text": "刀具/砧板/容器/水壺/茶桶：乾淨、有固定放置處；托盤：乾淨、效能完好、無破損"
+        },
+        {
+          "id": "C_E_9",
+          "category": "物品陳列",
+          "num": 4,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "抹布使用遵守食安公告原則；口布/抹布/菜瓜布/洗杯刷等清潔用具：乾淨、效能完好、放置整齊（禁用科技海綿）；禁止擺放掃具"
+        },
+        {
+          "id": "C_E_10",
+          "category": "物品陳列",
+          "num": 5,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "垃圾桶/廚餘桶：於離峰及非營業時間需確實加蓋、乾淨、無異味、效能完好，放置於適當位置"
+        },
+        {
+          "id": "C_E_11",
+          "category": "物品陳列",
+          "num": 6,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "非使用紙箱/盒收納餐具/物品/器皿/外帶貼紙，收納容器需乾淨、乾燥、效能完好、擺放整齊、無堆放閒置貨物"
+        },
+        {
+          "id": "C_E_12",
+          "category": "物品陳列",
+          "num": 7,
+          "isCritical": true,
+          "deduction": 4,
+          "text": "所有食材/半成品/醬料：皆須加蓋，不得暴露擺放、不得直接置於地面；開封食材/半成品/醬料：確實密封，且貼上保存日期標示貼紙"
+        },
+        {
+          "id": "C_E_13",
+          "category": "設備效能",
+          "num": 1,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "出單機：乾淨、效能完好、線路收納整齊"
+        },
+        {
+          "id": "C_E_14",
+          "category": "設備效能",
+          "num": 2,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "製冰機/儲冰桶：乾淨、效能完好、上方無擺放任何物品；冰鏟/放置盒：乾淨、盒內無積水"
+        },
+        {
+          "id": "C_E_15",
+          "category": "設備效能",
+          "num": 3,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "開飲機/萃茶機：乾淨、效能完好、出水量正常，上方無擺放任何物品，有張貼《小心高溫》警示標語，標語清楚完好"
+        },
+        {
+          "id": "C_E_16",
+          "category": "設備效能",
+          "num": 4,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "封膜機：乾淨、效能完好；冰淇淋機：乾淨、效能完好、上方無擺放任何物品"
+        },
+        {
+          "id": "C_E_17",
+          "category": "設備效能",
+          "num": 5,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "煮飯鍋/保溫飯鍋/菜色保溫箱/微波爐：乾淨、效能完好、上方無擺放其他物品；飯匙/放置盒：乾淨"
+        },
+        {
+          "id": "C_E_18",
+          "category": "設備效能",
+          "num": 6,
+          "isCritical": true,
+          "deduction": 4,
+          "text": "冰箱設備：乾淨、效能完好；物品先進先出、移除提盒擺放整齊；私人物品標示專區擺放（溫度:冷藏冰箱<4~6℃、冷凍冰箱<-18℃）"
+        }
+      ]
+    },
+    {
+      "code": "F",
+      "name": "後場儲物區",
+      "title": "F.後場儲物區(8項)",
+      "maxScore": 10,
+      "items": [
+        {
+          "id": "C_F_1",
+          "category": "環境檢視",
+          "num": 1,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "牆面/地板：乾淨、無異味、效能完好"
+        },
+        {
+          "id": "C_F_2",
+          "category": "環境檢視",
+          "num": 2,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "出風口/天花板/燈具：乾淨、無漏水、效能完好"
+        },
+        {
+          "id": "C_F_3",
+          "category": "環境檢視",
+          "num": 3,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "掃具用品：專區擺放乾淨、擺放整齊、效能完好；拖把：需擰乾、掛於牆面、不得直接放置於地板上或水桶當中"
+        },
+        {
+          "id": "C_F_4",
+          "category": "辦公室 休息區",
+          "num": 1,
+          "isCritical": true,
+          "deduction": 4,
+          "text": "金庫/電腦設備：乾淨、線路收納整齊、效能完好"
+        },
+        {
+          "id": "C_F_5",
+          "category": "辦公室 休息區",
+          "num": 2,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "辦公室/層架/公佈欄/物品：乾淨、陳列整齊"
+        },
+        {
+          "id": "C_F_6",
+          "category": "辦公室 休息區",
+          "num": 3,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "垃圾桶：乾淨、無異味、效能完好"
+        },
+        {
+          "id": "C_F_7",
+          "category": "倉庫儲物區",
+          "num": 1,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "貨品層架：乾淨、效能完好；儲物空間：乾淨、乾燥；閒置及備用物品：妥善放置、無放置非營運用品、雜物；私人物品專區擺放"
+        },
+        {
+          "id": "C_F_8",
+          "category": "倉庫儲物區",
+          "num": 2,
+          "isCritical": true,
+          "deduction": 4,
+          "text": "進貨物品應上架；食品使用棧板離地放置，勿直接放置於地面；藥劑/清潔劑：專區擺放，且置於貨架最下層；貨品擺放整齊"
+        }
+      ]
+    },
+    {
+      "code": "G",
+      "name": "洗手間",
+      "title": "G.洗手間(20項)-街邊店",
+      "maxScore": 10,
+      "items": [
+        {
+          "id": "C_G_1",
+          "category": "指引標示",
+          "num": 1,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "《洗手間》指引標示乾淨、效能完好"
+        },
+        {
+          "id": "C_G_2",
+          "category": "環境檢視",
+          "num": 1,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "明顯感受洗手間溫度低於客席溫度、無異味"
+        },
+        {
+          "id": "C_G_3",
+          "category": "環境檢視",
+          "num": 2,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "入口地墊乾淨、效能完好"
+        },
+        {
+          "id": "C_G_4",
+          "category": "環境檢視",
+          "num": 3,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "門板/標示牌/門鎖/門把：乾淨、效能完好"
+        },
+        {
+          "id": "C_G_5",
+          "category": "環境檢視",
+          "num": 4,
+          "isCritical": true,
+          "deduction": 4,
+          "text": "地板：乾燥、乾淨、排水口無堵塞、效能完好"
+        },
+        {
+          "id": "C_G_6",
+          "category": "環境檢視",
+          "num": 5,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "牆面/鏡面：乾淨、效能完好"
+        },
+        {
+          "id": "C_G_7",
+          "category": "環境檢視",
+          "num": 6,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "出風口/天花板/燈具：乾淨、無積水、效能完好"
+        },
+        {
+          "id": "C_G_8",
+          "category": "環境檢視",
+          "num": 7,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "洗手台/水龍頭/水塞/櫥櫃/每小時消毒與洗手步驟標示：乾淨、效能完好"
+        },
+        {
+          "id": "C_G_9",
+          "category": "物品陳列",
+          "num": 1,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "擦手紙盒內擦手紙有備量，外觀乾淨、效能完好，上方應無擺放任何物品"
+        },
+        {
+          "id": "C_G_10",
+          "category": "物品陳列",
+          "num": 2,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "捲筒紙架內紙捲應有兩捲，且不得低於0.5公分。外觀乾淨、效能完好，上方應無擺放任何物品"
+        },
+        {
+          "id": "C_G_11",
+          "category": "物品陳列",
+          "num": 3,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "馬桶坐墊紙有備量，外觀乾淨、效能完好"
+        },
+        {
+          "id": "C_G_12",
+          "category": "物品陳列",
+          "num": 4,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "洗手乳有備量，外觀乾淨、效能完好"
+        },
+        {
+          "id": "C_G_13",
+          "category": "物品陳列",
+          "num": 5,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "消毒酒精有備量，外觀乾淨、效能完好"
+        },
+        {
+          "id": "C_G_14",
+          "category": "設備效能",
+          "num": 1,
+          "isCritical": true,
+          "deduction": 4,
+          "text": "馬桶/小便斗：乾淨、效能完好"
+        },
+        {
+          "id": "C_G_15",
+          "category": "設備效能",
+          "num": 2,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "垃圾桶/蓋：乾淨、效能完好；垃圾袋裝入後袋底順開不會導致垃圾堆積溢出，且袋口收邊整齊"
+        },
+        {
+          "id": "C_G_16",
+          "category": "設備效能",
+          "num": 3,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "烘手機：乾淨、效能完好、無積水"
+        },
+        {
+          "id": "C_G_17",
+          "category": "設備效能",
+          "num": 4,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "自動芳香機內尚有劑量、外觀乾淨、效能完好"
+        },
+        {
+          "id": "C_G_18",
+          "category": "設備效能",
+          "num": 5,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "酒精消毒機內尚有劑量、外觀乾淨、效能完好"
+        },
+        {
+          "id": "C_G_19",
+          "category": "設備效能",
+          "num": 6,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "尿布台：乾淨、效能完好"
+        },
+        {
+          "id": "C_G_20",
+          "category": "設備效能",
+          "num": 7,
+          "isCritical": false,
+          "deduction": 2,
+          "text": "廁所檢視表於營業中確實執行清潔項目檢視、且壓克力架乾淨、效能完好"
+        }
+      ]
+    }
+  ],
+  "serviceSections": [
+    {
+      "code": "A",
+      "name": "接待服務",
+      "title": "A.接待服務(13項)",
+      "maxScore": 20,
+      "items": [
+        {
+          "id": "S_A_1",
+          "category": "電話檢視",
+          "num": 1,
+          "isCritical": true,
+          "deduction": 8,
+          "text": "電話於三聲內接起，服務人員口齒清晰語速適中的自我介紹且說出店名",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_A_2",
+          "category": "電話檢視",
+          "num": 2,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "清楚重複並記錄顧客訂位資料與特殊需求（如兒童餐具或座椅等），若有用餐時段或包廂低消限制有清楚說明",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_A_3",
+          "category": "電話檢視",
+          "num": 3,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "若有換人接聽，人員有說出問候語，並有確實交接顧客資訊與需求",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_A_4",
+          "category": "電話檢視",
+          "num": 4,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "無法提供訂位時，主動引導顧客其他日期/時段/電話候位/其他分店",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_A_5",
+          "category": "電話檢視",
+          "num": 5,
+          "isCritical": true,
+          "deduction": 8,
+          "text": "結束電話前，親切與顧客確認：是否還有其他需要服務的呢？並致上感謝或歡迎等問候語",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_A_6",
+          "category": "電話檢視",
+          "num": 6,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "通話過程中，服務人員仔細聆聽、應對得體、主動解決顧客需求，說話有精神",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_A_7",
+          "category": "迎賓帶位",
+          "num": 1,
+          "isCritical": true,
+          "deduction": 8,
+          "text": "靠近店門口或迎賓櫃檯時，服務人員能立即前來招呼，親切有笑容且和顧客有眼神接觸",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_A_8",
+          "category": "迎賓帶位",
+          "num": 2,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "若需候位，能積極邀請顧客做候位登記/引導抽取號碼牌，並於登記時清楚說明通知方式",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_A_9",
+          "category": "迎賓帶位",
+          "num": 3,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "若需候位，在門口或候位區等待時，有先簡單向顧客介紹菜單/菜色，並感謝顧客等待",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_A_10",
+          "category": "迎賓帶位",
+          "num": 4,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "帶位途中，擦身而過或有眼神接觸的服務人員能主動打招呼，讓顧客感受歡迎",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_A_11",
+          "category": "迎賓帶位",
+          "num": 5,
+          "isCritical": true,
+          "deduction": 8,
+          "text": "帶位時能感受到服務人員的貼心，確認顧客是否跟上、維持2-3步距離，若遇階梯或狹小空間，能夠提醒，並說明洗手間位置",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_A_12",
+          "category": "迎賓帶位",
+          "num": 6,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "就座後服務人員熱情且有活力介紹菜單、邀請加入會員、活動、促銷介紹，提醒用餐時間",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_A_13",
+          "category": "迎賓帶位",
+          "num": 7,
+          "isCritical": true,
+          "deduction": 8,
+          "text": "（蔬）就座後服務人員主動說明茶資並介紹茶葉種類\n（溜.上.湯）就座後服務人員主動說明客用茶水，並主動介紹說明點餐方式（Qrcode/平板/紙本）",
+          "needsPhoto": false
+        }
+      ]
+    },
+    {
+      "code": "B",
+      "name": "外場服務",
+      "title": "B.外場服務(28項)",
+      "maxScore": 50,
+      "items": [
+        {
+          "id": "S_B_1",
+          "category": "菜單介紹 點餐",
+          "num": 1,
+          "isCritical": true,
+          "deduction": 8,
+          "text": "入座2分鐘內有親切詢問「是否需要為您介紹菜單？」或關心顧客線上點餐進度",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_B_2",
+          "category": "菜單介紹 點餐",
+          "num": 2,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "若顧客需要介紹，服務人員能主動詢問喜愛的類型與忌口（如海鮮、肉類、 口味、份量等 )",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_B_3",
+          "category": "菜單介紹 點餐",
+          "num": 3,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "若顧客需協助，能夠介紹套餐或引導點用受歡迎菜色，展現專業推薦協助顧客完成點餐",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_B_4",
+          "category": "菜單介紹 點餐",
+          "num": 4,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "服務過程中，服務人員是否親切專業和顧客有眼神接觸，令人感受良好",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_B_5",
+          "category": "菜單介紹 點餐",
+          "num": 5,
+          "isCritical": true,
+          "deduction": 8,
+          "text": "核對菜色或點餐後有向顧客說明「稍後有需要服務可以找我/我們」；包廂服務有自我介紹；若有行銷活動能主動介紹",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_B_6",
+          "category": "菜單介紹 點餐",
+          "num": 6,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "若顧客使用單點，有引導並介紹顧客點用白飯/小食/飲料/甜點，讓人覺得有吸引力",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_B_7",
+          "category": "菜單介紹 點餐",
+          "num": 7,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "重複菜色時，清楚說出菜色全名與特殊需求，且確實送上點餐單，讓顧客確認餐點無誤",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_B_8",
+          "category": "菜單介紹 點餐",
+          "num": 8,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "顧客餐點點用過少或太多時，適度進行份量提醒，確保顧客用餐體驗良好",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_B_9",
+          "category": "桌邊服務",
+          "num": 1,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "顧客需要服務時，服務人員能即時回應顧客",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_B_10",
+          "category": "桌邊服務",
+          "num": 2,
+          "isCritical": true,
+          "deduction": 8,
+          "text": "用餐過程中，主動留意顧客熱茶/薑絲/客用水是否需要補充，若顧客提出要求，服務人員能立即協助顧客回沖熱/補充",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_B_11",
+          "category": "桌邊服務",
+          "num": 3,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "顧客餐盤中有食物殘渣或湯汁等，服務人員會主動詢問是否更換餐盤，且為顧客整理桌面",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_B_12",
+          "category": "桌邊服務",
+          "num": 4,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "顧客餐後，沒有點用甜點時，能主動推薦招牌甜點",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_B_13",
+          "category": "桌邊服務",
+          "num": 5,
+          "isCritical": true,
+          "deduction": 8,
+          "text": "送上甜點前，服務人員能主動詢問確認並整理桌面",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_B_14",
+          "category": "桌邊服務",
+          "num": 6,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "餐後服務人員能主動送上帳單並邀請顧客填寫問卷",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_B_15",
+          "category": "桌邊服務",
+          "num": 7,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "用餐過程中，當服務人員前來提供服務或互動時，態度親切且與顧客有眼神接觸",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_B_16",
+          "category": "桌邊服務",
+          "num": 8,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "顧客離座後，使用紫色清潔抹布將桌面油汙及食物殘渣擦拭乾淨，並使用75%酒精噴灑桌面，再以藍色消毒抹布擦拭乾淨",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_B_17",
+          "category": "結帳送客",
+          "num": 1,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "臨櫃結帳時，立即有服務人員上前結帳",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_B_18",
+          "category": "結帳送客",
+          "num": 2,
+          "isCritical": true,
+          "deduction": 8,
+          "text": "結帳人員親切問候並關心顧客用餐狀況",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_B_19",
+          "category": "結帳送客",
+          "num": 3,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "結帳人員能主動確認會員或聯名卡協助累積、折抵點數，若無會員能主動邀請顧客加入（並能說明會員優惠與集點方式）",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_B_20",
+          "category": "結帳送客",
+          "num": 4,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "結帳時有主動與顧客確認消費金額/統編/停車折抵/賣場會員集點等相關資訊，且結帳金額無誤",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_B_21",
+          "category": "結帳送客",
+          "num": 5,
+          "isCritical": true,
+          "deduction": 8,
+          "text": "結帳完畢，結帳人員有微笑並親切致謝，邀請再度光臨，與顧客有眼神接觸",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_B_22",
+          "category": "結帳送客",
+          "num": 6,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "離店時，擦身而過或有眼神接觸的服務人員是否親切致謝並邀請顧客再度光臨",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_B_23",
+          "category": "服務人員",
+          "num": 1,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "主管與整體服務人員是否面帶笑容、互動時能有眼神接觸，令人感受良好",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_B_24",
+          "category": "服務人員",
+          "num": 2,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "主管與整體服務人員的服裝儀容符合標準且整齊清潔",
+          "needsPhoto": true
+        },
+        {
+          "id": "S_B_25",
+          "category": "服務人員",
+          "num": 3,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "主管與整體服務人員精神抖擻沒有散漫的狀況",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_B_26",
+          "category": "服務人員",
+          "num": 4,
+          "isCritical": true,
+          "deduction": 8,
+          "text": "主管有於用餐過程中，特地前來關心用餐狀況；前來致意時，令顧客感受良好且有邀請再度前來用餐",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_B_27",
+          "category": "服務人員",
+          "num": 5,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "服務人員間合作順利、團隊默契佳",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_B_28",
+          "category": "服務人員",
+          "num": 6,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "主管與服務人員作業時，動作輕巧，儀態合宜，不影響顧客用餐，且皆符合衛生原則",
+          "needsPhoto": false
+        }
+      ]
+    },
+    {
+      "code": "C",
+      "name": "菜口",
+      "title": "C.菜口(5項)",
+      "maxScore": 10,
+      "items": [
+        {
+          "id": "S_C_1",
+          "category": "菜口人員",
+          "num": 1,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "若有白飯需能正常供應，且熱度可接受，不會摻雜鍋底飯（黃而乾硬），也無黏成一團",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_C_2",
+          "category": "菜口人員",
+          "num": 2,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "整體菜色熱度可接受",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_C_3",
+          "category": "菜口人員",
+          "num": 3,
+          "isCritical": true,
+          "deduction": 8,
+          "text": "餐點的菜盤邊緣、盤底，無醬汁滴落或沾附，餐盤乾淨無裂縫、缺角，且人員會手持餐具握把處，不會直接接觸食材或沾附醬汁",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_C_4",
+          "category": "菜口人員",
+          "num": 4,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "確認菜色份量、擺盤、溫度及特殊要求正確，並正確擺放佐料及佐餐餐具，佐餐餐具不得直接置於托盤上",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_C_5",
+          "category": "菜口人員",
+          "num": 5,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "飲料品項正確，無溢出",
+          "needsPhoto": false
+        }
+      ]
+    },
+    {
+      "code": "D",
+      "name": "跑菜",
+      "title": "D.跑菜(7項)",
+      "maxScore": 10,
+      "items": [
+        {
+          "id": "S_D_1",
+          "category": "上菜",
+          "num": 1,
+          "isCritical": true,
+          "deduction": 8,
+          "text": "(湯)上菜速度與上菜順序正確",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_D_2",
+          "category": "上菜",
+          "num": 2,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "菜色上齊時，服務人員有主動告知顧客",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_D_3",
+          "category": "上菜",
+          "num": 3,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "餐點上桌後，服務人員才清楚說明餐點名稱，並提醒顧客小心燙或趁熱吃，有笑容且和顧客有眼神接觸、語調自信有活力",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_D_4",
+          "category": "上菜",
+          "num": 4,
+          "isCritical": true,
+          "deduction": 8,
+          "text": "送上餐點時，應側身上菜，並避免從顧客頭頂、年長者、孩童間上菜",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_D_5",
+          "category": "上菜",
+          "num": 5,
+          "isCritical": true,
+          "deduction": 8,
+          "text": "上菜時主動調整位置，非被動等顧客自行移菜，且能夠主動協助顧客整理桌面、更換小盤、收空盤",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_D_6",
+          "category": "上菜",
+          "num": 6,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "上餐時人員是否動作輕巧，手部不會直接接觸餐點",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_D_7",
+          "category": "上菜",
+          "num": 7,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "上菜時確實執行畫單作業，確保供餐內容是否正確無誤",
+          "needsPhoto": false
+        }
+      ]
+    },
+    {
+      "code": "E",
+      "name": "手冊表單檢視",
+      "title": "E.手冊表單檢視(3項)",
+      "maxScore": 10,
+      "items": [
+        {
+          "id": "S_E_1",
+          "category": "手冊表單",
+          "num": 1,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "標準流程作業手冊：版本正確、乾淨、無缺頁",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_E_2",
+          "category": "手冊表單",
+          "num": 2,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "菜色品質檢視手冊：版本正確、乾淨、無缺頁",
+          "needsPhoto": false
+        },
+        {
+          "id": "S_E_3",
+          "category": "手冊表單",
+          "num": 3,
+          "isCritical": false,
+          "deduction": 5,
+          "text": "當店服務稽核報告、雙月服務稽核成果報告與服務小學堂，三份檔案完整列印、宣達，並經同仁閱讀簽名",
+          "needsPhoto": false
+        }
+      ]
+    }
+  ]
+}
+  </script>
   <script>
-    let AUDIT_DATA = null;
+    const AUDIT_DATA = JSON.parse(document.getElementById('audit-data').textContent);
 
     // Application State
     const state = {
@@ -1099,22 +2530,15 @@
     }
 
     function safeInit() {
-      if (window.__auditInitStarted) return;
-      window.__auditInitStarted = true;
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler(function(data) {
-            AUDIT_DATA = data;
-            init();
-          })
-          .withFailureHandler(function(err) {
-            const b = document.getElementById('globalErrorBanner');
-            if (b) {
-              b.classList.remove('hidden');
-              b.textContent = '載入題庫失敗：' + (err && err.message ? err.message : String(err));
-            }
-          })
-          .getAuditData();
+      if (window.__auditInitDone) return;
+      try {
+        init();
+        window.__auditInitDone = true;
+      } catch (err) {
+        const errBox = document.createElement('div');
+        errBox.className = 'bg-red-600 text-white text-xs p-3 text-center font-bold';
+        errBox.textContent = '表單初始化錯誤：' + (err && err.message ? err.message : String(err));
+        document.body.prepend(errBox);
       }
     }
     if (document.readyState === 'loading') {
