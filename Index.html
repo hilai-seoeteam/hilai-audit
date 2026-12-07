@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>漢來美食｜餐廳服務稽核線上檢視表 (20260901版)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap');
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f6f3f2;
+      color: #1f2937;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .theme-burgundy { background-color: #6B1D2F; }
+    .theme-burgundy-text { color: #6B1D2F; }
+    .theme-cleaning { background-color: #8C3347; }
+    .theme-service { background-color: #5C4033; }
+    .sig-canvas {
+      touch-action: none;
+      background: repeating-linear-gradient(0deg, transparent, transparent 23px, #f3f4f6 24px);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+  <div id="globalErrorBanner" class="hidden bg-red-600 text-white text-xs p-3 text-center font-bold"></div>
+  <script>
+    window.addEventListener('error', function(e) {
+      var b = document.getElementById('globalErrorBanner');
+      if (b) {
+        b.classList.remove('hidden');
+        b.textContent = '執行錯誤：' + (e.message || '未知語法錯誤') + ' (line ' + (e.lineno || '?') + ')';
+      }
+    });
+  </script>
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-30 theme-burgundy text-white shadow-md">
+    <div class="max-w-4xl mx-auto px-3 sm:px-5 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-white/20 tracking-wide">20260901版 GAS</span>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight">漢來美食｜服務稽核檢視表</h1>
+          </div>
+          <p class="text-xs text-white/80 mt-0.5" id="headerSubtitle">尚未選擇品牌與分店 ｜ 分店自評</p>
+        </div>
+        <div class="flex items-center gap-2 bg-black/20 rounded-xl px-3 py-1.5">
+          <div class="text-right">
+            <div class="text-[10px] text-white/75 leading-none">即時總成績</div>
+            <div class="text-lg sm:text-xl font-bold leading-tight" id="headerTotalScore">100.0</div>
+          </div>
+          <div class="h-7 w-px bg-white/20 mx-1"></div>
+          <div class="text-[11px] leading-tight text-white/90">
+            <div>清潔 <span class="font-bold" id="headerCleanScore">100.0</span></div>
+            <div>服務 <span class="font-bold" id="headerServiceScore">100.0</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex gap-1.5 mt-3 overflow-x-auto no-scrollbar" aria-label="分頁導覽">
+        <button type="button" data-tab="basic" class="tab-btn flex-1 min-w-[78px] py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white text-[#6B1D2F] shadow-sm">
+          <span>基本資料</span>
+        </button>
+        <button type="button" data-tab="cleaning" class="tab-btn flex-1 min-w-[92px] py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white/15 text-white hover:bg-white/25">
+          <span>清潔 (40%)</span>
+        </button>
+        <button type="button" data-tab="service" class="tab-btn flex-1 min-w-[92px] py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white/15 text-white hover:bg-white/25">
+          <span>服務 (60%)</span>
+        </button>
+        <button type="button" data-tab="summary" class="tab-btn flex-1 min-w-[92px] py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white/15 text-white hover:bg-white/25">
+          <span>總表與簽認</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-4xl mx-auto px-3 sm:px-5 pt-4 space-y-4">
+
+    <!-- TAB 1: 基本資料 -->
+    <section id="tab-basic" class="tab-panel space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 sm:p-5 space-y-4">
+        <h2 class="text-base font-bold theme-burgundy-text flex items-center gap-2 border-b border-stone-100 pb-2.5">
+          <span>1. 選擇評鑑方式</span>
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" data-mode="分店自評" class="mode-btn text-left p-3.5 rounded-xl border-2 border-[#6B1D2F] bg-[#fdf6f7] transition">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-[#6B1D2F]">分店自評</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-[#6B1D2F] text-white">已選擇</span>
+            </div>
+            <p class="text-xs text-stone-600 mt-1">分店於每月 25 日前完成自主檢視與簽認</p>
+          </button>
+          <button type="button" data-mode="總部稽核" class="mode-btn text-left p-3.5 rounded-xl border-2 border-stone-200 bg-white hover:border-stone-300 transition">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-stone-800">總部稽核</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-stone-100 text-stone-500">點擊切換</span>
+            </div>
+            <p class="text-xs text-stone-600 mt-1">總部團隊每兩個月現場執行稽核評鑑</p>
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 sm:p-5 space-y-4">
+        <h2 class="text-base font-bold theme-burgundy-text border-b border-stone-100 pb-2.5">
+          2. 品牌、分店與檢視人員資訊
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">品牌 <span class="text-red-600">*</span></label>
+            <select id="brandSelect" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]">
+              <option value="">請選擇品牌</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">分店 <span class="text-red-600">*</span></label>
+            <select id="storeSelect" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]" disabled>
+              <option value="">請先選擇品牌</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">現場檢視日期 <span class="text-red-600">*</span></label>
+            <input type="date" id="inspectionDate" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">電話檢視日期／時間</label>
+            <input type="text" id="phoneCheckDate" placeholder="例：2026/12/07 11:30" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">檢視者 <span class="text-red-600">*</span></label>
+            <input type="text" id="inspector" placeholder="請輸入檢視者姓名" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">值班主管</label>
+            <input type="text" id="dutyManager" placeholder="請輸入值班主管姓名" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-stone-600 mb-1">最高主管</label>
+            <input type="text" id="topManager" placeholder="請輸入店最高主管姓名" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]" />
+          </div>
+        </div>
+      </div>
+
+
+
+      <div class="flex justify-end">
+        <button type="button" data-goto="cleaning" class="goto-btn px-5 py-2.5 rounded-xl theme-cleaning text-white text-sm font-semibold shadow-sm hover:opacity-95 transition">
+          下一步：開始清潔檢視 →
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 2: 清潔檢視 (40%) -->
+    <section id="tab-cleaning" class="tab-panel hidden space-y-4">
+      <!-- Quick Section Jump + Restroom Toggle -->
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-[#8C3347]">餐廳清潔檢視表（佔總分 40%）</h2>
+            <p class="text-xs text-stone-500">一般題項扣 2 分、※重點題項扣 4 分；勾選不合格時，說明與缺失照片為必填</p>
+          </div>
+          <label class="inline-flex items-center gap-2 cursor-pointer bg-stone-100 px-3 py-2 rounded-xl border border-stone-200">
+            <input type="checkbox" id="hasRestroomToggle" class="w-4 h-4 accent-[#8C3347] rounded" />
+            <span class="text-xs font-semibold text-stone-700">本店有獨立洗手間 (G區)</span>
+          </label>
+        </div>
+        <div id="cleaningSectionNav" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div id="cleaningItemsContainer" class="space-y-4"></div>
+
+      <!-- Pest & Focus & Special -->
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 sm:p-5 space-y-4">
+        <h3 class="text-sm font-bold text-[#8C3347] border-b border-stone-100 pb-2">害蟲檢視與觀察紀錄</h3>
+        <div class="flex items-center justify-between p-3 rounded-xl bg-amber-50 border border-amber-200">
+          <div>
+            <div class="text-sm font-bold text-stone-800">※ 害蟲檢視：餐廳內未出現環境害蟲（蟑螂、老鼠）</div>
+            <div class="text-xs text-amber-800">若發現環境害蟲，清潔總分直接扣 5 分</div>
+          </div>
+          <button type="button" id="pestToggleBtn" class="px-3.5 py-2 rounded-lg text-xs font-bold border transition bg-emerald-50 text-emerald-700 border-emerald-300">
+            合格 (未發現)
+          </button>
+        </div>
+
+        <div class="space-y-3">
+          <div class="text-xs font-bold text-stone-700">※ 本期重點觀察紀錄</div>
+          <div class="p-3 rounded-xl border border-stone-200 space-y-2">
+            <div class="text-xs font-medium text-stone-800">1. 確認清潔用品標示，使用食安公告最新版之標籤？</div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="cleanFocus1Ans" class="rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs bg-white">
+                <option value="是">是（符合）</option>
+                <option value="否">否（需改善）</option>
+              </select>
+              <input type="text" id="cleanFocus1Note" placeholder="補充說明（選填）" class="flex-1 min-w-[180px] rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs" />
+            </div>
+          </div>
+          <div class="p-3 rounded-xl border border-stone-200 space-y-2">
+            <div class="text-xs font-medium text-stone-800">2. 確認食材、半成品是否正確加蓋與密封保存？</div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="cleanFocus2Ans" class="rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs bg-white">
+                <option value="是">是（符合）</option>
+                <option value="否">否（需改善）</option>
+              </select>
+              <input type="text" id="cleanFocus2Note" placeholder="補充說明（選填）" class="flex-1 min-w-[180px] rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs" />
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-stone-700">※ 清潔現場特殊觀察（1～4）</label>
+          <input type="text" id="cleanNote1" placeholder="特殊觀察 1" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#8C3347]" />
+          <input type="text" id="cleanNote2" placeholder="特殊觀察 2" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#8C3347]" />
+          <input type="text" id="cleanNote3" placeholder="特殊觀察 3" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#8C3347]" />
+          <input type="text" id="cleanNote4" placeholder="特殊觀察 4" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#8C3347]" />
+        </div>
+      </div>
+
+      <div class="flex justify-between">
+        <button type="button" data-goto="basic" class="goto-btn px-4 py-2.5 rounded-xl bg-white border border-stone-300 text-stone-700 text-sm font-semibold">← 基本資料</button>
+        <button type="button" data-goto="service" class="goto-btn px-5 py-2.5 rounded-xl theme-service text-white text-sm font-semibold shadow-sm">下一步：服務檢視 →</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: 服務檢視 (60%) -->
+    <section id="tab-service" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 space-y-3">
+        <div>
+          <h2 class="text-base font-bold text-[#5C4033]">餐廳服務檢視表（佔總分 60%）</h2>
+          <p class="text-xs text-stone-500">一般題項扣 5 分、※重點題項扣 8 分；勾選不合格時說明為必填，僅「服裝儀容」需附照片</p>
+        </div>
+        <div id="serviceSectionNav" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div id="serviceItemsContainer" class="space-y-4"></div>
+
+      <!-- Service Focus & Special -->
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 sm:p-5 space-y-4">
+        <h3 class="text-sm font-bold text-[#5C4033] border-b border-stone-100 pb-2">服務重點觀察與營運狀況紀錄</h3>
+        <div class="space-y-3">
+          <div class="p-3 rounded-xl border border-stone-200 space-y-2">
+            <div class="text-xs font-medium text-stone-800">1. 確認同仁是否於帶位入座、送帳單或結帳時任一時間點，向顧客推薦加入【來美食+Line會員】？</div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="serviceFocus1Ans" class="rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs bg-white">
+                <option value="是">是（符合）</option>
+                <option value="否">否（需改善）</option>
+              </select>
+              <input type="text" id="serviceFocus1Note" placeholder="補充說明（選填）" class="flex-1 min-w-[180px] rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs" />
+            </div>
+          </div>
+          <div class="p-3 rounded-xl border border-stone-200 space-y-2">
+            <div class="text-xs font-medium text-stone-800">2. 確認店內泡茶流程與注意事項（茶壺內是否無積水？水溫是否達100度？是否提前準備？）</div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="serviceFocus2Ans" class="rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs bg-white">
+                <option value="是">是（符合）</option>
+                <option value="否">否（需改善）</option>
+              </select>
+              <input type="text" id="serviceFocus2Note" placeholder="補充說明（選填）" class="flex-1 min-w-[180px] rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">當餐期業績（元）</label>
+            <input type="text" id="svcRevenue" placeholder="例：185,000" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">人力安排狀況（應排 / 實際）</label>
+            <input type="text" id="svcStaffing" placeholder="例：12 / 11" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">營運人力狀況</label>
+            <input type="text" id="svcManpower" placeholder="例：人力充足／外場略忙" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">來客狀況描述</label>
+            <input type="text" id="svcTraffic" placeholder="例：8成滿、家庭客居多" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-stone-700">特殊觀察（1～4）</label>
+          <input type="text" id="svcNote1" placeholder="特殊觀察 1" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs" />
+          <input type="text" id="svcNote2" placeholder="特殊觀察 2" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs" />
+          <input type="text" id="svcNote3" placeholder="特殊觀察 3" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs" />
+          <input type="text" id="svcNote4" placeholder="特殊觀察 4" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs" />
+        </div>
+      </div>
+
+      <div class="flex justify-between">
+        <button type="button" data-goto="cleaning" class="goto-btn px-4 py-2.5 rounded-xl bg-white border border-stone-300 text-stone-700 text-sm font-semibold">← 清潔檢視</button>
+        <button type="button" data-goto="summary" class="goto-btn px-5 py-2.5 rounded-xl theme-burgundy text-white text-sm font-semibold shadow-sm">下一步：總表與簽認 →</button>
+      </div>
+    </section>
+
+    <!-- TAB 4: 總表與簽認 -->
+    <section id="tab-summary" class="tab-panel hidden space-y-4">
+      <!-- Score Overview Card -->
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-3">
+          <h2 class="text-base font-bold theme-burgundy-text">分數總表預覽</h2>
+          <div id="finalGradeBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+            優良達標 (≥ 70.0)
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="p-3 rounded-xl bg-stone-50 border border-stone-200">
+            <div class="text-xs text-stone-500">清潔總分 (40%)</div>
+            <div class="text-xl font-bold text-[#8C3347] mt-0.5" id="sumCleanTotal">100.0</div>
+          </div>
+          <div class="p-3 rounded-xl bg-stone-50 border border-stone-200">
+            <div class="text-xs text-stone-500">服務總分 (60%)</div>
+            <div class="text-xl font-bold text-[#5C4033] mt-0.5" id="sumServiceTotal">100.0</div>
+          </div>
+          <div class="p-3 rounded-xl bg-[#fdf6f7] border border-[#6B1D2F]/30">
+            <div class="text-xs text-[#6B1D2F] font-semibold">檢視總成績</div>
+            <div class="text-2xl font-extrabold text-[#6B1D2F] mt-0.5" id="sumGrandTotal">100.0</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="border border-stone-200 rounded-xl p-3">
+            <div class="font-bold text-[#8C3347] mb-2">清潔各區得分</div>
+            <div id="sumCleanBreakdown" class="space-y-1"></div>
+          </div>
+          <div class="border border-stone-200 rounded-xl p-3">
+            <div class="font-bold text-[#5C4033] mb-2">服務各區得分</div>
+            <div id="sumServiceBreakdown" class="space-y-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Deductions Preview -->
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 sm:p-5 space-y-3">
+        <h3 class="text-sm font-bold text-stone-800">本次缺失項目彙整 (<span id="deductionCountText">0</span> 項)</h3>
+        <div id="deductionSummaryList" class="text-xs text-stone-600 space-y-2">
+          尚無不合格項目。
+        </div>
+      </div>
+
+      <!-- Store Manager Signature -->
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold theme-burgundy-text">店主管電子簽名簽認 <span class="text-red-600">*</span></h3>
+            <p class="text-xs text-stone-500">請店主管於下方框內以手指或滑鼠親筆簽名</p>
+          </div>
+          <button type="button" id="clearSigBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700">
+            清除重簽
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">簽認主管姓名</label>
+            <input type="text" id="signerNameInput" placeholder="預設帶入值班或最高主管" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">預計 PDF 存檔檔名</label>
+            <div id="pdfFilenamePreview" class="rounded-xl bg-stone-100 px-3 py-2 text-xs text-stone-700 font-mono truncate">
+              20261207_分店自評_品牌_分店.pdf
+            </div>
+          </div>
+        </div>
+
+        <div class="border-2 border-dashed border-stone-300 rounded-xl overflow-hidden bg-white">
+          <canvas id="signatureCanvas" class="sig-canvas w-full h-44 block cursor-crosshair"></canvas>
+        </div>
+      </div>
+
+      <!-- Submit Action -->
+      <div class="flex flex-col sm:flex-row gap-3 justify-between items-center pt-2">
+        <button type="button" data-goto="service" class="goto-btn w-full sm:w-auto px-4 py-3 rounded-xl bg-white border border-stone-300 text-stone-700 text-sm font-semibold">
+          ← 返回服務檢視
+        </button>
+        <button type="button" id="submitAuditBtn" class="w-full sm:w-auto flex-1 max-w-md py-3.5 px-6 rounded-xl theme-burgundy text-white text-base font-bold shadow-md hover:opacity-95 transition flex items-center justify-center gap-2">
+          <span>完成簽認並轉存 PDF 至雲端硬碟</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- In-page Modal for Feedback / Preview Result -->
+  <div id="resultModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="modalTitle" class="text-base font-bold text-stone-900">送出結果</h3>
+        <button type="button" id="closeModalBtn" class="text-stone-400 hover:text-stone-600 text-lg font-bold px-2">✕</button>
+      </div>
+      <div id="modalBody" class="text-sm text-stone-700 space-y-2"></div>
+      <div class="pt-2 flex justify-end">
+        <button type="button" id="confirmModalBtn" class="px-4 py-2 rounded-xl theme-burgundy text-white text-sm font-semibold">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let AUDIT_DATA = null;
+
+    // Application State
+    const state = {
+      activeTab: 'basic',
+      auditMode: '分店自評',
+      hasRestroom: false,
+      pestFailed: false,
+      cleaningAnswers: {}, // id -> { failed: bool, note: '', photos: [] }
+      serviceAnswers: {},  // id -> { failed: bool, note: '', photos: [] }
+      hasSigned: false
+    };
+
+    // Init Defaults
+    function init() {
+      // Populate brands
+      const brandSel = document.getElementById('brandSelect');
+      Object.keys(AUDIT_DATA.brandsStores).forEach(brand => {
+        const opt = document.createElement('option');
+        opt.value = brand;
+        opt.textContent = brand;
+        brandSel.appendChild(opt);
+      });
+
+      // Default date = today
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      document.getElementById('inspectionDate').value = `${yyyy}-${mm}-${dd}`;
+
+      renderCleaningSections();
+      renderServiceSections();
+      bindEvents();
+      initSignaturePad();
+      recalculateAll();
+      updateHeaderMeta();
+    }
+
+    function bindEvents() {
+      // Tab switching
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.querySelectorAll('.goto-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchTab(btn.dataset.goto);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      // Mode toggle
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.auditMode = btn.dataset.mode;
+          document.querySelectorAll('.mode-btn').forEach(b => {
+            const active = b.dataset.mode === state.auditMode;
+            b.className = active
+              ? 'mode-btn text-left p-3.5 rounded-xl border-2 border-[#6B1D2F] bg-[#fdf6f7] transition'
+              : 'mode-btn text-left p-3.5 rounded-xl border-2 border-stone-200 bg-white hover:border-stone-300 transition';
+            const badge = b.querySelector('span:last-child');
+            badge.textContent = active ? '已選擇' : '點擊切換';
+            badge.className = active
+              ? 'text-xs px-2 py-0.5 rounded-full bg-[#6B1D2F] text-white'
+              : 'text-xs px-2 py-0.5 rounded-full bg-stone-100 text-stone-500';
+          });
+          updateHeaderMeta();
+        });
+      });
+
+      // Brand -> Store cascade
+      document.getElementById('brandSelect').addEventListener('change', (e) => {
+        const brand = e.target.value;
+        const storeSel = document.getElementById('storeSelect');
+        storeSel.innerHTML = '';
+        if (!brand) {
+          storeSel.disabled = true;
+          storeSel.innerHTML = '<option value="">請先選擇品牌</option>';
+        } else {
+          storeSel.disabled = false;
+          const def = document.createElement('option');
+          def.value = '';
+          def.textContent = '請選擇分店';
+          storeSel.appendChild(def);
+          (AUDIT_DATA.brandsStores[brand] || []).forEach(st => {
+            const opt = document.createElement('option');
+            opt.value = st;
+            opt.textContent = st;
+            storeSel.appendChild(opt);
+          });
+        }
+        updateHeaderMeta();
+      });
+
+      ['storeSelect', 'inspectionDate'].forEach(id => {
+        document.getElementById(id).addEventListener('change', updateHeaderMeta);
+      });
+
+      // Restroom toggle
+      document.getElementById('hasRestroomToggle').addEventListener('change', (e) => {
+        state.hasRestroom = e.target.checked;
+        const gBlock = document.getElementById('clean-sec-G');
+        if (gBlock) gBlock.classList.toggle('hidden', !state.hasRestroom);
+        const gNav = document.getElementById('nav-clean-G');
+        if (gNav) gNav.classList.toggle('hidden', !state.hasRestroom);
+        recalculateAll();
+      });
+
+      // Pest toggle
+      document.getElementById('pestToggleBtn').addEventListener('click', () => {
+        state.pestFailed = !state.pestFailed;
+        const btn = document.getElementById('pestToggleBtn');
+        if (state.pestFailed) {
+          btn.textContent = '不合格 (-5分)';
+          btn.className = 'px-3.5 py-2 rounded-lg text-xs font-bold border transition bg-red-600 text-white border-red-700';
+        } else {
+          btn.textContent = '合格 (未發現)';
+          btn.className = 'px-3.5 py-2 rounded-lg text-xs font-bold border transition bg-emerald-50 text-emerald-700 border-emerald-300';
+        }
+        recalculateAll();
+      });
+
+      // Modal close
+      document.getElementById('closeModalBtn').addEventListener('click', hideModal);
+      document.getElementById('confirmModalBtn').addEventListener('click', hideModal);
+
+      // Submit
+      document.getElementById('submitAuditBtn').addEventListener('click', handleSubmit);
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const active = b.dataset.tab === tabName;
+        b.className = active
+          ? 'tab-btn flex-1 min-w-[78px] py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white text-[#6B1D2F] shadow-sm'
+          : 'tab-btn flex-1 min-w-[78px] py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white/15 text-white hover:bg-white/25';
+      });
+
+      if (tabName === 'summary') {
+        recalculateAll();
+        resizeSignatureCanvas();
+      }
+    }
+
+    function updateHeaderMeta() {
+      const brand = document.getElementById('brandSelect').value || '未選品牌';
+      const store = document.getElementById('storeSelect').value || '未選分店';
+      const dateStr = (document.getElementById('inspectionDate').value || '').replace(/-/g, '') || 'YYYYMMDD';
+      document.getElementById('headerSubtitle').textContent = `${brand} ${store} ｜ ${state.auditMode}`;
+      document.getElementById('pdfFilenamePreview').textContent = `${dateStr}_${state.auditMode}_${brand}_${store}.pdf`;
+    }
+
+    function renderCleaningSections() {
+      const nav = document.getElementById('cleaningSectionNav');
+      const container = document.getElementById('cleaningItemsContainer');
+      nav.innerHTML = '';
+      container.innerHTML = '';
+
+      AUDIT_DATA.cleaningSections.forEach(sec => {
+        // Nav pill
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.id = `nav-clean-${sec.code}`;
+        pill.className = `px-2.5 py-1 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 ${sec.code === 'G' && !state.hasRestroom ? 'hidden' : ''}`;
+        pill.textContent = `${sec.code}.${sec.name}`;
+        pill.addEventListener('click', () => {
+          document.getElementById(`clean-sec-${sec.code}`).scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        nav.appendChild(pill);
+
+        // Section Card
+        const card = document.createElement('div');
+        card.id = `clean-sec-${sec.code}`;
+        card.className = `bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden ${sec.code === 'G' && !state.hasRestroom ? 'hidden' : ''}`;
+
+        card.innerHTML = `
+          <div class="theme-cleaning text-white px-4 py-2.5 flex items-center justify-between">
+            <h3 class="text-sm font-bold">${sec.title}</h3>
+            <span class="text-xs font-bold bg-black/20 px-2.5 py-0.5 rounded-full" id="score-badge-C-${sec.code}">${sec.maxScore} / ${sec.maxScore} 分</span>
+          </div>
+          <div class="divide-y divide-stone-100" id="list-C-${sec.code}"></div>
+        `;
+        container.appendChild(card);
+
+        const listEl = card.querySelector(`#list-C-${sec.code}`);
+        sec.items.forEach(item => {
+          state.cleaningAnswers[item.id] = { failed: false, note: '', photos: [] };
+          listEl.appendChild(createChecklistRow(item, 'cleaning', true));
+        });
+      });
+    }
+
+    function renderServiceSections() {
+      const nav = document.getElementById('serviceSectionNav');
+      const container = document.getElementById('serviceItemsContainer');
+      nav.innerHTML = '';
+      container.innerHTML = '';
+
+      AUDIT_DATA.serviceSections.forEach(sec => {
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200';
+        pill.textContent = `${sec.code}.${sec.name}`;
+        pill.addEventListener('click', () => {
+          document.getElementById(`svc-sec-${sec.code}`).scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        nav.appendChild(pill);
+
+        const card = document.createElement('div');
+        card.id = `svc-sec-${sec.code}`;
+        card.className = 'bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden';
+        card.innerHTML = `
+          <div class="theme-service text-white px-4 py-2.5 flex items-center justify-between">
+            <h3 class="text-sm font-bold">${sec.title}</h3>
+            <span class="text-xs font-bold bg-black/20 px-2.5 py-0.5 rounded-full" id="score-badge-S-${sec.code}">${sec.maxScore} / ${sec.maxScore} 分</span>
+          </div>
+          <div class="divide-y divide-stone-100" id="list-S-${sec.code}"></div>
+        `;
+        container.appendChild(card);
+
+        const listEl = card.querySelector(`#list-S-${sec.code}`);
+        sec.items.forEach(item => {
+          state.serviceAnswers[item.id] = { failed: false, note: '', photos: [] };
+          listEl.appendChild(createChecklistRow(item, 'service', !!item.needsPhoto));
+        });
+      });
+    }
+
+    function createChecklistRow(item, type, allowPhoto) {
+      const row = document.createElement('div');
+      row.className = 'p-3.5 sm:p-4 transition';
+      row.id = `row-${item.id}`;
+
+      const badgeHtml = item.isCritical
+        ? `<span class="inline-block px-1.5 py-0.5 text-[10px] font-bold bg-red-100 text-red-700 rounded mr-1">※</span>`
+        : ``;
+
+      const photoHint = allowPhoto
+        ? (type === 'service' ? '<span class="text-[11px] text-amber-700 font-semibold ml-1">(不合格需附服儀照片)</span>' : '')
+        : '';
+
+      row.innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex-1 min-w-0">
+            <div class="text-[11px] font-semibold text-stone-400 mb-0.5">${item.category} #${item.num} ${photoHint}</div>
+            <div class="text-sm text-stone-800 leading-snug">${badgeHtml}${item.text}</div>
+          </div>
+          <div class="flex shrink-0 rounded-lg border border-stone-200 overflow-hidden bg-stone-50">
+            <button type="button" data-action="pass" class="pass-btn px-3 py-1.5 text-xs font-bold bg-emerald-600 text-white">合格</button>
+            <button type="button" data-action="fail" class="fail-btn px-3 py-1.5 text-xs font-bold text-stone-500 hover:bg-stone-100">不合格</button>
+          </div>
+        </div>
+        <div class="defect-box hidden mt-3 p-3 rounded-xl bg-red-50/70 border border-red-200 space-y-2.5">
+          <div>
+            <div class="text-[11px] font-semibold text-red-700 mb-1">缺失說明 <span class="text-red-600">*必填</span></div>
+            <input type="text" class="note-input w-full rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-red-400" placeholder="${type === 'cleaning' ? '說明缺失狀況（1.是否已填維修追蹤 2.納入日週清表 3.備註）' : '請輸入服務缺失說明...'}" />
+          </div>
+          ${allowPhoto ? `
+            <div>
+              <div class="text-[11px] font-semibold text-red-700 mb-1">缺失照片 <span class="text-red-600">*必填（可多張）</span></div>
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-red-300 text-red-700 text-xs font-semibold cursor-pointer hover:bg-red-50">
+                <span>＋ 上傳缺失照片（可多張）</span>
+                <input type="file" accept="image/*" multiple class="photo-input hidden" />
+              </label>
+              <div class="photo-preview flex flex-wrap gap-2 mt-2"></div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      const store = type === 'cleaning' ? state.cleaningAnswers : state.serviceAnswers;
+      const passBtn = row.querySelector('.pass-btn');
+      const failBtn = row.querySelector('.fail-btn');
+      const defectBox = row.querySelector('.defect-box');
+      const noteInput = row.querySelector('.note-input');
+
+      passBtn.addEventListener('click', () => {
+        store[item.id].failed = false;
+        passBtn.className = 'pass-btn px-3 py-1.5 text-xs font-bold bg-emerald-600 text-white';
+        failBtn.className = 'fail-btn px-3 py-1.5 text-xs font-bold text-stone-500 hover:bg-stone-100';
+        defectBox.classList.add('hidden');
+        row.classList.remove('bg-red-50/30');
+        recalculateAll();
+      });
+
+      failBtn.addEventListener('click', () => {
+        store[item.id].failed = true;
+        passBtn.className = 'pass-btn px-3 py-1.5 text-xs font-bold text-stone-500 hover:bg-stone-100';
+        failBtn.className = 'fail-btn px-3 py-1.5 text-xs font-bold bg-red-600 text-white';
+        defectBox.classList.remove('hidden');
+        row.classList.add('bg-red-50/30');
+        recalculateAll();
+      });
+
+      noteInput.addEventListener('input', (e) => {
+        store[item.id].note = e.target.value;
+      });
+
+      if (allowPhoto) {
+        const photoInput = row.querySelector('.photo-input');
+        const previewEl = row.querySelector('.photo-preview');
+        photoInput.addEventListener('change', async (e) => {
+          const files = Array.from(e.target.files || []);
+          for (const file of files) {
+            const compressed = await compressImage(file, 900, 0.72);
+            store[item.id].photos.push(compressed);
+          }
+          photoInput.value = '';
+          renderPhotoPreviews(store[item.id].photos, previewEl);
+        });
+      }
+
+      return row;
+    }
+
+    function renderPhotoPreviews(photos, container) {
+      container.innerHTML = '';
+      photos.forEach((dataUrl, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'relative w-20 h-20 rounded-lg overflow-hidden border border-red-200 bg-white';
+        wrap.innerHTML = `
+          <img src="${dataUrl}" class="w-full h-full object-cover" />
+          <button type="button" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/70 text-white text-[10px] flex items-center justify-center">✕</button>
+        `;
+        wrap.querySelector('button').addEventListener('click', () => {
+          photos.splice(idx, 1);
+          renderPhotoPreviews(photos, container);
+        });
+        container.appendChild(wrap);
+      });
+    }
+
+    function compressImage(file, maxWidth, quality) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function recalculateAll() {
+      // Cleaning scores
+      let cleanAFSum = 0;
+      let cleanGScore = 0;
+      const cleanSecResults = [];
+      const cleanDeductions = [];
+
+      AUDIT_DATA.cleaningSections.forEach(sec => {
+        let ded = 0;
+        sec.items.forEach(it => {
+          const ans = state.cleaningAnswers[it.id];
+          if (ans && ans.failed) {
+            ded += it.deduction;
+            if (sec.code !== 'G' || state.hasRestroom) {
+              cleanDeductions.push({ section: `${sec.code}.${sec.name}`, ...it, note: ans.note, photos: ans.photos });
+            }
+          }
+        });
+        const score = Math.max(0, sec.maxScore - ded);
+        const badge = document.getElementById(`score-badge-C-${sec.code}`);
+        if (badge) badge.textContent = `${score} / ${sec.maxScore} 分`;
+
+        if (sec.code === 'G') {
+          cleanGScore = score;
+          cleanSecResults.push({ name: sec.name, max: sec.maxScore, score: state.hasRestroom ? score : '-' });
+        } else {
+          cleanAFSum += score;
+          cleanSecResults.push({ name: sec.name, max: sec.maxScore, score });
+        }
+      });
+
+      let cleanBase = state.hasRestroom ? (cleanAFSum + cleanGScore) : (cleanAFSum / 90) * 100;
+      const pestPenalty = state.pestFailed ? 5 : 0;
+      const cleaningTotal = Math.max(0, +(cleanBase - pestPenalty).toFixed(1));
+
+      // Service scores
+      let serviceTotal = 0;
+      const serviceSecResults = [];
+      const serviceDeductions = [];
+
+      AUDIT_DATA.serviceSections.forEach(sec => {
+        let ded = 0;
+        sec.items.forEach(it => {
+          const ans = state.serviceAnswers[it.id];
+          if (ans && ans.failed) {
+            ded += it.deduction;
+            serviceDeductions.push({ section: `${sec.code}.${sec.name}`, ...it, note: ans.note, photos: ans.photos });
+          }
+        });
+        const score = Math.max(0, sec.maxScore - ded);
+        serviceTotal += score;
+        const badge = document.getElementById(`score-badge-S-${sec.code}`);
+        if (badge) badge.textContent = `${score} / ${sec.maxScore} 分`;
+        serviceSecResults.push({ name: sec.name, max: sec.maxScore, score });
+      });
+
+      const totalScore = +(cleaningTotal * 0.4 + serviceTotal * 0.6).toFixed(1);
+
+      // Update Header & Summary
+      document.getElementById('headerCleanScore').textContent = cleaningTotal.toFixed(1);
+      document.getElementById('headerServiceScore').textContent = serviceTotal.toFixed(1);
+      document.getElementById('headerTotalScore').textContent = totalScore.toFixed(1);
+
+      document.getElementById('sumCleanTotal').textContent = cleaningTotal.toFixed(1);
+      document.getElementById('sumServiceTotal').textContent = serviceTotal.toFixed(1);
+      document.getElementById('sumGrandTotal').textContent = totalScore.toFixed(1);
+
+      const badge = document.getElementById('finalGradeBadge');
+      if (totalScore >= 70) {
+        badge.textContent = '優良達標 (≥ 70.0)';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+      } else if (totalScore >= 60) {
+        badge.textContent = '待加強 (60.0–69.9)';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
+      } else {
+        badge.textContent = '高風險 (< 60.0)';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800';
+      }
+
+      document.getElementById('sumCleanBreakdown').innerHTML = cleanSecResults.map(s =>
+        `<div class="flex justify-between"><span>${s.name}</span><span class="font-semibold">${s.score} / ${s.max}</span></div>`
+      ).join('') + (pestPenalty ? `<div class="flex justify-between text-red-600 font-semibold"><span>害蟲扣分</span><span>-5</span></div>` : '');
+
+      document.getElementById('sumServiceBreakdown').innerHTML = serviceSecResults.map(s =>
+        `<div class="flex justify-between"><span>${s.name}</span><span class="font-semibold">${s.score} / ${s.max}</span></div>`
+      ).join('');
+
+      const allDed = [...cleanDeductions.map(d => ({ ...d, group: '清潔' })), ...serviceDeductions.map(d => ({ ...d, group: '服務' }))];
+      document.getElementById('deductionCountText').textContent = allDed.length;
+      const listEl = document.getElementById('deductionSummaryList');
+      if (allDed.length === 0) {
+        listEl.innerHTML = '<div class="text-emerald-700 font-medium">目前無任何不合格扣分項目。</div>';
+      } else {
+        listEl.innerHTML = allDed.map(d => `
+          <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 flex items-start justify-between gap-2">
+            <div>
+              <span class="font-bold ${d.group === '清潔' ? 'text-[#8C3347]' : 'text-[#5C4033]'}">[${d.group}｜${d.section}]</span>
+              <span>${d.text}</span>
+              ${d.photos && d.photos.length ? `<span class="ml-1 text-sky-700 font-semibold">(${d.photos.length} 張照片)</span>` : ''}
+            </div>
+            <span class="font-bold text-red-600 shrink-0">-${d.deduction}</span>
+          </div>
+        `).join('');
+      }
+
+      return { cleaningTotal, serviceTotal, totalScore, pestPenalty, cleaningSections: cleanSecResults, serviceSections: serviceSecResults, cleanDeductions, serviceDeductions };
+    }
+
+    // Signature Pad
+    let sigCanvas, sigCtx, drawing = false;
+    function initSignaturePad() {
+      sigCanvas = document.getElementById('signatureCanvas');
+      sigCtx = sigCanvas.getContext('2d');
+      resizeSignatureCanvas();
+
+      const getPos = (e) => {
+        const rect = sigCanvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      };
+
+      sigCanvas.addEventListener('pointerdown', (e) => {
+        drawing = true;
+        state.hasSigned = true;
+        sigCanvas.setPointerCapture(e.pointerId);
+        const p = getPos(e);
+        sigCtx.beginPath();
+        sigCtx.moveTo(p.x, p.y);
+      });
+
+      sigCanvas.addEventListener('pointermove', (e) => {
+        if (!drawing) return;
+        const p = getPos(e);
+        sigCtx.lineWidth = 2.5;
+        sigCtx.lineCap = 'round';
+        sigCtx.lineJoin = 'round';
+        sigCtx.strokeStyle = '#111827';
+        sigCtx.lineTo(p.x, p.y);
+        sigCtx.stroke();
+      });
+
+      const stop = () => { drawing = false; };
+      sigCanvas.addEventListener('pointerup', stop);
+      sigCanvas.addEventListener('pointercancel', stop);
+
+      document.getElementById('clearSigBtn').addEventListener('click', () => {
+        sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+        state.hasSigned = false;
+      });
+    }
+
+    function resizeSignatureCanvas() {
+      if (!sigCanvas) return;
+      const ratio = window.devicePixelRatio || 1;
+      const rect = sigCanvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      sigCanvas.width = rect.width * ratio;
+      sigCanvas.height = rect.height * ratio;
+      sigCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+
+    async function handleSubmit() {
+      const brand = document.getElementById('brandSelect').value;
+      const store = document.getElementById('storeSelect').value;
+      const inspector = document.getElementById('inspector').value.trim();
+      const inspectionDate = document.getElementById('inspectionDate').value;
+
+      if (!brand || !store || !inspector || !inspectionDate) {
+        showModal('資料尚未完整', '<p>請先至「基本資料」分頁填寫 <b>品牌、分店、現場檢視日期與檢視者</b>。</p>');
+        return;
+      }
+
+      const calc = recalculateAll();
+
+      // 驗證所有不合格項目的必填說明與照片
+      const missingErrors = [];
+      calc.cleanDeductions.forEach(d => {
+        const lacksNote = !d.note || !d.note.trim();
+        const lacksPhoto = !d.photos || d.photos.length === 0;
+        if (lacksNote || lacksPhoto) {
+          const miss = [lacksNote ? '缺失說明' : '', lacksPhoto ? '缺失照片' : ''].filter(Boolean).join('、');
+          missingErrors.push(`<li>[清潔｜${d.section}] #${d.num}：缺少 <b>${miss}</b></li>`);
+        }
+      });
+      calc.serviceDeductions.forEach(d => {
+        const lacksNote = !d.note || !d.note.trim();
+        const lacksPhoto = d.needsPhoto && (!d.photos || d.photos.length === 0);
+        if (lacksNote || lacksPhoto) {
+          const miss = [lacksNote ? '缺失說明' : '', lacksPhoto ? '缺失照片' : ''].filter(Boolean).join('、');
+          missingErrors.push(`<li>[服務｜${d.section}] #${d.num}：缺少 <b>${miss}</b></li>`);
+        }
+      });
+      if (missingErrors.length > 0) {
+        showModal('尚有必填缺失資訊未完成', `
+          <p class="text-xs text-stone-600 mb-2">以下不合格項目尚未填寫必填的說明或上傳照片：</p>
+          <ul class="list-disc pl-5 text-xs text-red-700 space-y-1 max-h-48 overflow-y-auto">${missingErrors.join('')}</ul>
+        `);
+        return;
+      }
+
+      if (!state.hasSigned) {
+        showModal('請先簽認', '<p>請店主管於簽名區手寫簽名後再送出。</p>');
+        return;
+      }
+      const payload = {
+        meta: {
+          auditMode: state.auditMode,
+          brand,
+          store,
+          inspectionDate,
+          phoneCheckDate: document.getElementById('phoneCheckDate').value.trim(),
+          inspector,
+          dutyManager: document.getElementById('dutyManager').value.trim(),
+          topManager: document.getElementById('topManager').value.trim()
+        },
+        scores: {
+          cleaningTotal: calc.cleaningTotal,
+          serviceTotal: calc.serviceTotal,
+          totalScore: calc.totalScore,
+          pestPenalty: calc.pestPenalty,
+          cleaningSections: calc.cleaningSections,
+          serviceSections: calc.serviceSections
+        },
+        cleaningDeductions: calc.cleanDeductions,
+        serviceDeductions: calc.serviceDeductions,
+        cleaningFocus: [
+          { question: '清潔用品標示最新版標籤', answer: document.getElementById('cleanFocus1Ans').value, note: document.getElementById('cleanFocus1Note').value },
+          { question: '食材半成品正確加蓋與密封保存', answer: document.getElementById('cleanFocus2Ans').value, note: document.getElementById('cleanFocus2Note').value }
+        ],
+        serviceFocus: [
+          { question: '推薦加入來美食+Line會員', answer: document.getElementById('serviceFocus1Ans').value, note: document.getElementById('serviceFocus1Note').value },
+          { question: '店內泡茶流程與注意事項', answer: document.getElementById('serviceFocus2Ans').value, note: document.getElementById('serviceFocus2Note').value }
+        ],
+        cleaningSpecial: [
+          document.getElementById('cleanNote1').value.trim(),
+          document.getElementById('cleanNote2').value.trim(),
+          document.getElementById('cleanNote3').value.trim(),
+          document.getElementById('cleanNote4').value.trim()
+        ],
+        serviceSpecial: {
+          revenue: document.getElementById('svcRevenue').value.trim(),
+          staffing: document.getElementById('svcStaffing').value.trim(),
+          manpowerStatus: document.getElementById('svcManpower').value.trim(),
+          customerTraffic: document.getElementById('svcTraffic').value.trim(),
+          notes: [
+            document.getElementById('svcNote1').value.trim(),
+            document.getElementById('svcNote2').value.trim(),
+            document.getElementById('svcNote3').value.trim(),
+            document.getElementById('svcNote4').value.trim()
+          ]
+        },
+        signature: {
+          signerName: document.getElementById('signerNameInput').value.trim() || document.getElementById('dutyManager').value.trim() || document.getElementById('topManager').value.trim(),
+          signedAt: new Date().toLocaleString('zh-TW'),
+          imageDataUrl: sigCanvas.toDataURL('image/png')
+        }
+      };
+
+      const gasUrl = 'https://script.google.com/macros/s/AKfycbyAiiRdA65H9MPGRhKyQmwTFzyCXQUsDM4GDWIfDSg5rH3v7tT2zsrgHUmR1Szx_MkutA/exec';
+      const filename = document.getElementById('pdfFilenamePreview').textContent;
+
+      if (!gasUrl) {
+        showModal('預覽模式測試成功', `
+          <p>表單資料與簽名皆已驗證完成！目前尚未填入 GAS <code>/exec</code> 網址，因此為本機預覽模式。</p>
+          <div class="p-3 rounded-xl bg-stone-100 text-xs space-y-1">
+            <div><b>評鑑方式：</b>${state.auditMode}</div>
+            <div><b>分店：</b>${brand} ${store}</div>
+            <div><b>總成績：</b>${calc.totalScore} 分（清潔 ${calc.cleaningTotal} / 服務 ${calc.serviceTotal}）</div>
+            <div><b>預計存檔檔名：</b>${filename}</div>
+          </div>
+          <p class="text-xs text-stone-500">部署完成後，只要在「基本資料」貼上 GAS 網址，按下此按鈕就會自動產出 PDF 並存進你的 Google 雲端硬碟。</p>
+        `);
+        return;
+      }
+
+      const btn = document.getElementById('submitAuditBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span>正在產生 PDF 並上傳至雲端硬碟...</span>';
+
+      const onSuccess = (data) => {
+        btn.disabled = false;
+        btn.innerHTML = '<span>完成簽認並轉存 PDF 至雲端硬碟</span>';
+        showModal('上傳與 PDF 歸檔成功', `
+          <p class="text-emerald-700 font-semibold">已成功轉存 PDF 至你的 Google 雲端硬碟！</p>
+          <div class="text-xs space-y-1.5 pt-1">
+            <div><b>檔案名稱：</b>${data.fileName}</div>
+            <div><a href="${data.fileUrl}" target="_blank" class="text-[#6B1D2F] underline font-semibold">開啟 PDF 檔案 ↗</a></div>
+            <div><a href="${data.folderUrl}" target="_blank" class="text-stone-600 underline">開啟歸檔資料夾 ↗</a></div>
+          </div>
+        `);
+      };
+      const onError = (msg) => {
+        btn.disabled = false;
+        btn.innerHTML = '<span>完成簽認並轉存 PDF 至雲端硬碟</span>';
+        showModal('上傳失敗', `<p class="text-red-600">${msg || '發生未知錯誤'}</p>`);
+      };
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(onSuccess)
+          .withFailureHandler((err) => onError(err && err.message ? err.message : String(err)))
+          .processAuditSubmission(payload);
+        return;
+      }
+
+      try {
+        const res = await fetch(gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          onSuccess(data);
+        } else {
+          onError(data.message);
+        }
+      } catch (err) {
+        onError('無法連線至 GAS 後端：' + err.message);
+      }
+    }
+
+    function showModal(title, html) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = html;
+      const m = document.getElementById('resultModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function hideModal() {
+      const m = document.getElementById('resultModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function safeInit() {
+      if (window.__auditInitStarted) return;
+      window.__auditInitStarted = true;
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(data) {
+            AUDIT_DATA = data;
+            init();
+          })
+          .withFailureHandler(function(err) {
+            const b = document.getElementById('globalErrorBanner');
+            if (b) {
+              b.classList.remove('hidden');
+              b.textContent = '載入題庫失敗：' + (err && err.message ? err.message : String(err));
+            }
+          })
+          .getAuditData();
+      }
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', safeInit);
+    } else {
+      safeInit();
+    }
+    setTimeout(safeInit, 100);
+  </script>
+</body>
+</html>
