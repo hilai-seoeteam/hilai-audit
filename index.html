@@ -164,9 +164,9 @@
             <h2 class="text-base font-bold text-[#8C3347]">餐廳清潔檢視表（佔總分 40%）</h2>
             <p class="text-xs text-stone-500">一般題項扣 2 分、※重點題項扣 4 分；勾選不合格時，說明與缺失照片為必填</p>
           </div>
-          <label class="inline-flex items-center gap-2 cursor-pointer bg-stone-100 px-3 py-2 rounded-xl border border-stone-200">
-            <input type="checkbox" id="hasRestroomToggle" class="w-4 h-4 accent-[#8C3347] rounded" />
-            <span class="text-xs font-semibold text-stone-700">本店有獨立洗手間 (G區)</span>
+          <label class="inline-flex items-center gap-2 bg-stone-100 px-3 py-2 rounded-xl border border-stone-200 opacity-90 cursor-not-allowed">
+            <input type="checkbox" id="hasRestroomToggle" disabled class="w-4 h-4 accent-[#8C3347] rounded cursor-not-allowed" />
+            <span id="restroomStatusText" class="text-xs font-semibold text-stone-700">無獨立洗手間 (自動依店別判定)</span>
           </label>
         </div>
         <div id="cleaningSectionNav" class="flex flex-wrap gap-1.5"></div>
@@ -1941,15 +1941,7 @@
         state.signerManuallyEdited = e.target.value.trim().length > 0;
       });
 
-      // Restroom toggle
-      document.getElementById('hasRestroomToggle').addEventListener('change', (e) => {
-        state.hasRestroom = e.target.checked;
-        const gBlock = document.getElementById('clean-sec-G');
-        if (gBlock) gBlock.classList.toggle('hidden', !state.hasRestroom);
-        const gNav = document.getElementById('nav-clean-G');
-        if (gNav) gNav.classList.toggle('hidden', !state.hasRestroom);
-        recalculateAll();
-      });
+      // Restroom is locked automatically by brand/store
 
       // Pest toggle
       document.getElementById('pestToggleBtn').addEventListener('click', () => {
@@ -1973,7 +1965,23 @@
       document.getElementById('submitAuditBtn').addEventListener('click', handleSubmit);
     }
 
+    function validateBasicInfo() {
+      const missing = [];
+      if (!document.getElementById('brandSelect').value) missing.push('品牌');
+      if (!document.getElementById('storeSelect').value) missing.push('分店');
+      if (!document.getElementById('inspectionDate').value) missing.push('現場檢視日期');
+      if (!document.getElementById('inspector').value.trim()) missing.push('檢視者');
+      if (missing.length > 0) {
+        showModal('請先完成基本資料填寫', `<p>切換至後續頁面之前，請先填寫以下必填欄位：</p><p class="font-bold text-[#6B1D2F] mt-1">${missing.join('、')}</p>`);
+        return false;
+      }
+      return true;
+    }
+
     function switchTab(tabName) {
+      if (tabName !== 'basic' && !validateBasicInfo()) {
+        return;
+      }
       state.activeTab = tabName;
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(`tab-${tabName}`).classList.remove('hidden');
@@ -1994,12 +2002,33 @@
       }
     }
 
+    function syncRestroomByStore() {
+      const brand = document.getElementById('brandSelect').value;
+      const store = document.getElementById('storeSelect').value;
+      const hasRestroom = (brand === '常粵' && store === '高雄富民店');
+      state.hasRestroom = hasRestroom;
+      const toggle = document.getElementById('hasRestroomToggle');
+      const label = document.getElementById('restroomStatusText');
+      if (toggle) toggle.checked = hasRestroom;
+      if (label) {
+        label.textContent = hasRestroom
+          ? '本店有獨立洗手間 (G區・已自動套用)'
+          : '無獨立洗手間 (G區免評・已自動鎖定)';
+      }
+      const gBlock = document.getElementById('clean-sec-G');
+      if (gBlock) gBlock.classList.toggle('hidden', !hasRestroom);
+      const gNav = document.getElementById('nav-clean-G');
+      if (gNav) gNav.classList.toggle('hidden', !hasRestroom);
+      recalculateAll();
+    }
+
     function updateHeaderMeta() {
       const brand = document.getElementById('brandSelect').value || '未選品牌';
       const store = document.getElementById('storeSelect').value || '未選分店';
       const dateStr = (document.getElementById('inspectionDate').value || '').replace(/-/g, '') || 'YYYYMMDD';
       document.getElementById('headerSubtitle').textContent = `${brand} ${store} ｜ ${state.auditMode}`;
       document.getElementById('pdfFilenamePreview').textContent = `${dateStr}_${state.auditMode}_${brand}_${store}.pdf`;
+      syncRestroomByStore();
     }
 
     function renderCleaningSections() {
