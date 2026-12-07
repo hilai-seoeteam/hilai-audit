@@ -359,7 +359,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-stone-600 mb-1">簽認主管姓名</label>
-            <input type="text" id="signerNameInput" placeholder="預設帶入值班或最高主管" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
+            <input type="text" id="signerNameInput" placeholder="同步顯示最高主管姓名（可自行修改）" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-stone-600 mb-1">預計 PDF 存檔檔名</label>
@@ -1843,7 +1843,8 @@
       pestFailed: false,
       cleaningAnswers: {}, // id -> { failed: bool, note: '', photos: [] }
       serviceAnswers: {},  // id -> { failed: bool, note: '', photos: [] }
-      hasSigned: false
+      hasSigned: false,
+      signerManuallyEdited: false
     };
 
     // Init Defaults
@@ -1931,6 +1932,15 @@
         document.getElementById(id).addEventListener('change', updateHeaderMeta);
       });
 
+      document.getElementById('topManager').addEventListener('input', (e) => {
+        if (!state.signerManuallyEdited) {
+          document.getElementById('signerNameInput').value = e.target.value;
+        }
+      });
+      document.getElementById('signerNameInput').addEventListener('input', (e) => {
+        state.signerManuallyEdited = e.target.value.trim().length > 0;
+      });
+
       // Restroom toggle
       document.getElementById('hasRestroomToggle').addEventListener('change', (e) => {
         state.hasRestroom = e.target.checked;
@@ -1976,6 +1986,9 @@
       });
 
       if (tabName === 'summary') {
+        if (!state.signerManuallyEdited) {
+          document.getElementById('signerNameInput').value = document.getElementById('topManager').value;
+        }
         recalculateAll();
         resizeSignatureCanvas();
       }
@@ -2445,7 +2458,7 @@
           ]
         },
         signature: {
-          signerName: document.getElementById('signerNameInput').value.trim() || document.getElementById('dutyManager').value.trim() || document.getElementById('topManager').value.trim(),
+          signerName: document.getElementById('signerNameInput').value.trim() || document.getElementById('topManager').value.trim() || document.getElementById('dutyManager').value.trim(),
           signedAt: new Date().toLocaleString('zh-TW'),
           imageDataUrl: sigCanvas.toDataURL('image/png')
         }
