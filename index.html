@@ -126,7 +126,7 @@
             <label class="block text-xs font-semibold text-stone-600 mb-1">現場檢視日期 <span class="text-red-600">*</span></label>
             <input type="date" id="inspectionDate" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]" />
           </div>
-          <div>
+          <div id="phoneCheckGroup" class="hidden">
             <label class="block text-xs font-semibold text-stone-600 mb-1">電話檢視日期／時間 <span class="text-red-600">*</span></label>
             <input type="text" id="phoneCheckDate" placeholder="例：2026/12/07 11:30" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]" />
           </div>
@@ -386,8 +386,9 @@
 
   </main>
 
-  <footer class="max-w-4xl mx-auto px-3 sm:px-5 pt-4 pb-6 text-right text-xs text-stone-400">
-    表單版本：20260901版
+  <footer class="max-w-4xl mx-auto px-3 sm:px-5 pt-4 pb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-xs text-stone-400">
+    <div>Copyright © 2026 Hi-Lai Foods - SEOE Team. All Rights Reserved.．僅供內部同仁稽核與自評使用</div>
+    <div class="text-right shrink-0">表單版本：20260901版</div>
   </footer>
 
   <!-- In-page Modal for Feedback / Preview Result -->
@@ -1903,6 +1904,13 @@
               ? 'text-xs px-2 py-0.5 rounded-full bg-[#6B1D2F] text-white'
               : 'text-xs px-2 py-0.5 rounded-full bg-stone-100 text-stone-500';
           });
+          const phoneGroup = document.getElementById('phoneCheckGroup');
+          if (phoneGroup) {
+            phoneGroup.classList.toggle('hidden', state.auditMode !== '總部稽核');
+          }
+          if (state.auditMode !== '總部稽核') {
+            document.getElementById('phoneCheckDate').value = '';
+          }
           updateHeaderMeta();
         });
       });
@@ -1973,7 +1981,7 @@
       if (!document.getElementById('brandSelect').value) missing.push('品牌');
       if (!document.getElementById('storeSelect').value) missing.push('分店');
       if (!document.getElementById('inspectionDate').value) missing.push('現場檢視日期');
-      if (!document.getElementById('phoneCheckDate').value.trim()) missing.push('電話檢視日期／時間');
+      if (state.auditMode === '總部稽核' && !document.getElementById('phoneCheckDate').value.trim()) missing.push('電話檢視日期／時間');
       if (!document.getElementById('inspector').value.trim()) missing.push('檢視者');
       if (!document.getElementById('dutyManager').value.trim()) missing.push('值班主管');
       if (!document.getElementById('topManager').value.trim()) missing.push('最高主管');
