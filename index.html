@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
@@ -23,6 +24,14 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="date"] {
+      max-width: 100%;
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
+      -webkit-appearance: none;
+      appearance: none;
+    }
   </style>
 </head>
 <body class="min-h-screen pb-24">
@@ -42,8 +51,9 @@
     <div class="max-w-4xl mx-auto px-3 sm:px-5 py-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-base sm:text-lg font-bold tracking-tight">漢來美食｜服務稽核檢視表</h1>
+            <span id="formVersionBadge" class="text-[11px] font-medium px-2 py-0.5 rounded bg-white/15 text-white/90 tracking-wide whitespace-nowrap">20260901版</span>
           </div>
           <p class="text-xs text-white/80 mt-0.5" id="headerSubtitle">尚未選擇品牌與分店 ｜ 分店自評</p>
         </div>
@@ -122,9 +132,9 @@
               <option value="">請先選擇品牌</option>
             </select>
           </div>
-          <div>
+          <div class="min-w-0 overflow-hidden">
             <label class="block text-xs font-semibold text-stone-600 mb-1">現場檢視日期 <span class="text-red-600">*</span></label>
-            <input type="date" id="inspectionDate" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]" />
+            <input type="date" id="inspectionDate" class="block w-full min-w-0 max-w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]" />
           </div>
           <div id="phoneCheckGroup" class="hidden">
             <label class="block text-xs font-semibold text-stone-600 mb-1">電話檢視日期／時間 <span class="text-red-600">*</span></label>
@@ -359,9 +369,9 @@
 
   </main>
 
-  <footer class="max-w-4xl mx-auto px-3 sm:px-5 pt-4 pb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-xs text-stone-400">
-    <div>Copyright © 2026 Hi-Lai Foods - SEOE Team. All Rights Reserved.．僅供內部同仁稽核與自評使用</div>
-    <div id="formVersionFooter" class="text-right shrink-0">表單版本：20260901版</div>
+  <footer class="max-w-4xl mx-auto px-3 sm:px-5 pt-4 pb-6 text-center text-xs text-stone-400 space-y-1">
+    <div>Copyright © 2026 Hi-Lai Foods - SEOE Team. All Rights Reserved.</div>
+    <div>．僅供內部同仁稽核與自評使用．</div>
   </footer>
 
   <!-- HQ Passcode Verification Modal -->
@@ -2101,8 +2111,8 @@
           }
           if (data.settings) {
             state.settings = Object.assign(state.settings, data.settings);
-            const vf = document.getElementById('formVersionFooter');
-            if (vf && state.settings.formVersion) vf.textContent = '表單版本：' + state.settings.formVersion;
+            const vf = document.getElementById('formVersionBadge');
+            if (vf && state.settings.formVersion) vf.textContent = state.settings.formVersion;
           }
           if (data.focus && ((data.focus.cleaning && data.focus.cleaning.length) || (data.focus.service && data.focus.service.length))) {
             if (data.focus.cleaning && data.focus.cleaning.length) state.focusItems.cleaning = data.focus.cleaning;
