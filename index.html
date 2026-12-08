@@ -2340,9 +2340,15 @@
       try {
         const res = await fetch(`${gasUrl}?action=verifyHqPasscode&code=${encodeURIComponent(code)}`);
         const data = await res.json();
-        if (data && data.status === 'ok') {
-          valid = !!data.valid;
+        if (data && data.status === 'ok' && typeof data.valid === 'boolean') {
+          valid = data.valid;
           inspectorName = data.inspector || '';
+        } else {
+          const fallback = { '7703': 'Kathy', '7704': 'Albert', '7391': 'Lala' };
+          if (fallback[code]) {
+            valid = true;
+            inspectorName = fallback[code];
+          }
         }
       } catch (e) {
         const fallback = { '7703': 'Kathy', '7704': 'Albert', '7391': 'Lala' };
