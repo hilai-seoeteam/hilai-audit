@@ -2291,12 +2291,14 @@
         inspInput.readOnly = true;
         inspInput.classList.add('bg-stone-100', 'text-stone-700', 'font-semibold');
         if (lockBadge) lockBadge.classList.remove('hidden');
+        setPhoneItemsLocked(true);
       } else {
         inspInput.readOnly = false;
         inspInput.value = '';
         inspInput.classList.remove('bg-stone-100', 'text-stone-700', 'font-semibold');
         if (lockBadge) lockBadge.classList.add('hidden');
         document.getElementById('phoneCheckDate').value = '';
+        setPhoneItemsLocked(false);
         ['S_A_1','S_A_2','S_A_3','S_A_4','S_A_5','S_A_6'].forEach(id => setChecklistItemUI(id, false, ''));
         recalculateAll();
       }
@@ -2460,6 +2462,44 @@
       const gNav = document.getElementById('nav-clean-G');
       if (gNav) gNav.classList.toggle('hidden', !hasRestroom);
       recalculateAll();
+    }
+
+    function setPhoneItemsLocked(locked) {
+      ['S_A_1','S_A_2','S_A_3','S_A_4','S_A_5','S_A_6'].forEach(id => {
+        const row = document.getElementById(`row-${id}`);
+        if (!row) return;
+        const passBtn = row.querySelector('.pass-btn');
+        const failBtn = row.querySelector('.fail-btn');
+        const noteInput = row.querySelector('.note-input');
+        if (passBtn) {
+          passBtn.disabled = !!locked;
+          passBtn.classList.toggle('opacity-75', !!locked);
+          passBtn.classList.toggle('cursor-not-allowed', !!locked);
+        }
+        if (failBtn) {
+          failBtn.disabled = !!locked;
+          failBtn.classList.toggle('opacity-75', !!locked);
+          failBtn.classList.toggle('cursor-not-allowed', !!locked);
+        }
+        if (noteInput) {
+          noteInput.readOnly = !!locked;
+          noteInput.classList.toggle('bg-stone-100', !!locked);
+        }
+        let lockTag = row.querySelector('.phone-lock-tag');
+        if (locked) {
+          if (!lockTag) {
+            const catEl = row.querySelector('.text-stone-400');
+            if (catEl) {
+              lockTag = document.createElement('span');
+              lockTag.className = 'phone-lock-tag ml-1.5 inline-block px-1.5 py-0.5 rounded bg-stone-200 text-stone-600 text-[10px] font-semibold';
+              lockTag.textContent = '已鎖定（由後台電話表單帶入）';
+              catEl.appendChild(lockTag);
+            }
+          }
+        } else if (lockTag) {
+          lockTag.remove();
+        }
+      });
     }
 
     function setChecklistItemUI(itemId, isFailed, noteText) {
