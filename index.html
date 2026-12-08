@@ -411,7 +411,7 @@
         <h3 class="text-base font-bold text-[#6B1D2F]">總部稽核身分驗證</h3>
         <button type="button" id="closeHqModalBtn" class="text-stone-400 hover:text-stone-600 text-lg font-bold px-2">✕</button>
       </div>
-      <p class="text-xs text-stone-600">請輸入總部稽核人員專屬密碼，驗證通過後將自動帶入檢視者姓名。</p>
+      <p class="text-xs text-stone-600">請輸入總部稽核人員專屬密碼。</p>
       <input type="password" id="hqPasscodeInput" inputmode="numeric" placeholder="請輸入密碼" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]" />
       <div id="hqPasscodeError" class="hidden text-xs text-red-600 font-semibold"></div>
       <div class="pt-1 flex justify-end gap-2">
@@ -3079,9 +3079,9 @@
 
       const onSuccess = (data) => {
         btn.disabled = false;
-        btn.innerHTML = '<span>完成簽認並轉存 PDF 至雲端硬碟</span>';
+        btn.innerHTML = '<span>完成簽認並轉存 PDF 並寄出報告</span>';
         showModal('上傳與 PDF 歸檔成功', `
-          <p class="text-emerald-700 font-semibold">已成功轉存 PDF 至你的 Google 雲端硬碟！</p>
+          <p class="text-emerald-700 font-semibold">已成功轉存 PDF 至 SEOE團隊 雲端硬碟！</p>
           <div class="text-xs space-y-1.5 pt-1">
             <div><b>檔案名稱：</b>${data.fileName}</div>
             ${data.emailSent ? `<div class="text-emerald-700"><b>信件通知：</b>已同步寄送 PDF 至 ${data.sentTo || ''}</div>` : ''}
