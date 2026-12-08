@@ -138,13 +138,18 @@
             <label class="block text-xs font-semibold text-stone-600 mb-1">值班主管 <span class="text-red-600">*</span></label>
             <input type="text" id="dutyManager" placeholder="請輸入值班主管姓名" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]" />
           </div>
-          <div>
+          <div class="sm:col-span-2">
             <label class="block text-xs font-semibold text-stone-600 mb-1">最高主管 <span class="text-red-600">*</span></label>
             <input type="text" id="topManager" placeholder="請輸入店最高主管姓名" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]" />
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-stone-600 mb-1">分店公司信箱 <span class="text-red-600">*</span></label>
-            <input type="email" id="storeEmail" placeholder="報告產出後將自動寄至此信箱" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]" />
+          <div class="sm:col-span-2">
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-semibold text-stone-600">報告自動寄送對象（依評鑑方式與品牌分店自動帶入）</label>
+              <span id="configSyncBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-stone-100 text-stone-500">預設名單</span>
+            </div>
+            <div id="recipientsPreview" class="rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-xs text-stone-500">
+              請先選擇品牌與分店，系統將自動帶入副總、品牌主管、分店與團隊信箱
+            </div>
           </div>
         </div>
       </div>
@@ -430,8 +435,7 @@
       "台中漢神洲際店",
       "台南南紡店",
       "台南誠品台南店",
-      "高雄夢時代店",
-      "紅陶-高雄漢來店"
+      "高雄夢時代店"
     ],
     "溜溜酸菜魚": [
       "桃園中壢SOGO店",
@@ -1837,6 +1841,206 @@
         }
       ]
     }
+  ],
+  "storeConfigs": [
+    {
+      "brand": "漢來蔬食",
+      "store": "台北忠孝SOGO店",
+      "storeEmail": "vege-taipei@hilai-foods.com",
+      "managerEmails": "曾副理子恆 <iceman84724@gmail.com>",
+      "vpEmail": "李副總孟栩 <johnny.lee@hilai-foods.com>",
+      "seoeEmail": "SEOE 團隊 <seoe_team@hilai-foods.com>",
+      "hasRestroom": false
+    },
+    {
+      "brand": "漢來蔬食",
+      "store": "台中廣三SOGO店",
+      "storeEmail": "vege-taichung@hilai-foods.com",
+      "managerEmails": "曾副理子恆 <iceman84724@gmail.com>",
+      "vpEmail": "李副總孟栩 <johnny.lee@hilai-foods.com>",
+      "seoeEmail": "SEOE 團隊 <seoe_team@hilai-foods.com>",
+      "hasRestroom": false
+    },
+    {
+      "brand": "漢來蔬食",
+      "store": "台南南紡店",
+      "storeEmail": "vege-tainan@hilai-foods.com",
+      "managerEmails": "曾副理子恆 <iceman84724@gmail.com>",
+      "vpEmail": "李副總孟栩 <johnny.lee@hilai-foods.com>",
+      "seoeEmail": "SEOE 團隊 <seoe_team@hilai-foods.com>",
+      "hasRestroom": false
+    },
+    {
+      "brand": "漢來蔬食",
+      "store": "高雄漢神巨蛋店",
+      "storeEmail": "vegetarian@hilai-foods.com",
+      "managerEmails": "曾副理子恆 <iceman84724@gmail.com>",
+      "vpEmail": "李副總孟栩 <johnny.lee@hilai-foods.com>",
+      "seoeEmail": "SEOE 團隊 <seoe_team@hilai-foods.com>",
+      "hasRestroom": false
+    },
+    {
+      "brand": "漢來蔬食",
+      "store": "高雄佛館店",
+      "storeEmail": "hilai9082@hilai-foods.com",
+      "managerEmails": "曾副理子恆 <iceman84724@gmail.com>",
+      "vpEmail": "李副總孟栩 <johnny.lee@hilai-foods.com>",
+      "seoeEmail": "SEOE 團隊 <seoe_team@hilai-foods.com>",
+      "hasRestroom": false
+    },
+    {
+      "brand": "樂蔬",
+      "store": "台中漢神洲際店",
+      "storeEmail": "leshu-taichung@hilai-foods.com",
+      "managerEmails": "曾副理子恆 <iceman84724@gmail.com>",
+      "vpEmail": "李副總孟栩 <johnny.lee@hilai-foods.com>",
+      "seoeEmail": "SEOE 團隊 <seoe_team@hilai-foods.com>",
+      "hasRestroom": false
+    },
+    {
+      "brand": "漢來上海湯包",
+      "store": "台北LaLaport南港店",
+      "storeEmail": "dumpling-nangang@hilai-foods.com",
+      "managerEmails": "許督導桐菖 <tammy3516@hilai-foods.com>, 廖經理婉婷 <wt0301170@hilai-foods.com>",
+      "vpEmail": "李副總孟栩 <johnny.lee@hilai-foods.com>",
+      "seoeEmail": "SEOE 團隊 <seoe_team@hilai-foods.com>",
+      "hasRestroom": false
+    },
+    {
+      "brand": "漢來上海湯包",
+      "store": "台北Dream Plaza店",
+      "storeEmail": "dumpling-taipei@hilai-foods.com",
+      "managerEmails": "許督導桐菖 <tammy3516@hilai-foods.com>, 廖經理婉婷 <wt0301170@hilai-foods.com>",
+      "vpEmail": "李副總孟栩 <johnny.lee@hilai-foods.com>",
+      "seoeEmail": "SEOE 團隊 <seoe_team@hilai-foods.com>",
+      "hasRestroom": false
+    },
+    {
+      "brand": "漢來上海湯包",
+      "store": "桃園台茂店",
+      "storeEmail": "taimall-dp@hilai-foods.com",
+      "managerEmails": "許督導桐菖 <tammy3516@hilai-foods.com>, 廖經理婉婷 <wt0301170@hilai-foods.com>",
+      "vpEmail": "李副總孟栩 <johnny.lee@hilai-foods.com>",
+      "seoeEmail": "SEOE 團隊 <seoe_team@hilai-foods.com>",
+      "hasRestroom": false
+    },
+    {
+      "brand": "漢來上海湯包",
+      "store": "新竹遠百竹北店",
+      "storeEmail": "hsinchu-dump@hilai-foods.com",
+      "managerEmails": "許督導桐菖 <tammy3516@hilai-foods.com>, 廖經理婉婷 <wt0301170@hilai-foods.com>",
+      "vpEmail": "李副總孟栩 <johnny.lee@hilai-foods.com>",
+      "seoeEmail": "SEOE 團隊 <seoe_team@hilai-foods.com>",
+      "hasRestroom": false
+    },
+    {
+      "brand": "漢來上海湯包",
+      "store": "台中漢神洲際店",
+      "storeEmail": "taichung-dumplings@hilai-foods.com",
+      "managerEmails": "許督導桐菖 <tammy3516@hilai-foods.com>, 廖經理婉婷 <wt0301170@hilai-foods.com>",
+      "vpEmail": "李副總孟栩 <johnny.lee@hilai-foods.com>",
+      "seoeEmail": "SEOE 團隊 <seoe_team@hilai-foods.com>",
+      "hasRestroom": false
+    },
+    {
+      "brand": "漢來上海湯包",
+      "store": "台南南紡店",
+      "storeEmail": "dumpling-tainan@hilai-foods.com",
+      "managerEmails": "許督導桐菖 <tammy3516@hilai-foods.com>, 廖經理婉婷 <wt0301170@hilai-foods.com>",
+      "vpEmail": "李副總孟栩 <johnny.lee@hilai-foods.com>",
+      "seoeEmail": "SEOE 團隊 <seoe_team@hilai-foods.com>",
+      "hasRestroom": false
+    },
+    {
+      "brand": "漢來上海湯包",
+      "store": "台南誠品台南店",
+      "storeEmail": "dumpling-tainan-tanzuo@hilai-foods.com",
+      "managerEmails": "許督導桐菖 <tammy3516@hilai-foods.com>, 廖經理婉婷 <wt0301170@hilai-foods.com>",
+      "vpEmail": "李副總孟栩 <johnny.lee@hilai-foods.com>",
+      "seoeEmail": "SEOE 團隊 <seoe_team@hilai-foods.com>",
+      "hasRestroom": false
+    },
+    {
+      "brand": "漢來上海湯包",
+      "store": "高雄夢時代店",
+      "storeEmail": "dreammall-dp@hilai-foods.com",
+      "managerEmails": "許督導桐菖 <tammy3516@hilai-foods.com>, 廖經理婉婷 <wt0301170@hilai-foods.com>",
+      "vpEmail": "李副總孟栩 <johnny.lee@hilai-foods.com>",
+      "seoeEmail": "SEOE 團隊 <seoe_team@hilai-foods.com>",
+      "hasRestroom": false
+    },
+    {
+      "brand": "溜溜酸菜魚",
+      "store": "桃園中壢SOGO店",
+      "storeEmail": "liuliufish_04@hilai-foods.com",
+      "managerEmails": "許督導桐菖 <tammy3516@hilai-foods.com>, 羅經理智瀚 <chihhan@hilai-foods.com>",
+      "vpEmail": "李副總孟栩 <johnny.lee@hilai-foods.com>",
+      "seoeEmail": "SEOE 團隊 <seoe_team@hilai-foods.com>",
+      "hasRestroom": false
+    },
+    {
+      "brand": "溜溜酸菜魚",
+      "store": "高雄SOGO店",
+      "storeEmail": "liuliufish@hilai-foods.com",
+      "managerEmails": "許督導桐菖 <tammy3516@hilai-foods.com>, 羅經理智瀚 <chihhan@hilai-foods.com>",
+      "vpEmail": "李副總孟栩 <johnny.lee@hilai-foods.com>",
+      "seoeEmail": "SEOE 團隊 <seoe_team@hilai-foods.com>",
+      "hasRestroom": false
+    },
+    {
+      "brand": "溜溜酸菜魚",
+      "store": "高雄夢時代店",
+      "storeEmail": "liuliufish_02@hilai-foods.com",
+      "managerEmails": "許督導桐菖 <tammy3516@hilai-foods.com>, 羅經理智瀚 <chihhan@hilai-foods.com>",
+      "vpEmail": "李副總孟栩 <johnny.lee@hilai-foods.com>",
+      "seoeEmail": "SEOE 團隊 <seoe_team@hilai-foods.com>",
+      "hasRestroom": false
+    },
+    {
+      "brand": "上菜片皮鴨",
+      "store": "桃園台茂店",
+      "storeEmail": "roastedduck@hilai-foods.com",
+      "managerEmails": "林經理正誼 <A2931783@hotmail.com>",
+      "vpEmail": "李副總孟栩 <johnny.lee@hilai-foods.com>",
+      "seoeEmail": "SEOE 團隊 <seoe_team@hilai-foods.com>",
+      "hasRestroom": false
+    },
+    {
+      "brand": "上菜片皮鴨",
+      "store": "新竹遠百竹北店",
+      "storeEmail": "roastedduck-zb@hilai-foods.com",
+      "managerEmails": "林經理正誼 <A2931783@hotmail.com>",
+      "vpEmail": "李副總孟栩 <johnny.lee@hilai-foods.com>",
+      "seoeEmail": "SEOE 團隊 <seoe_team@hilai-foods.com>",
+      "hasRestroom": false
+    },
+    {
+      "brand": "上菜片皮鴨",
+      "store": "高雄夢時代店",
+      "storeEmail": "roastedduck-ks@hilai-foods.com",
+      "managerEmails": "林經理正誼 <A2931783@hotmail.com>",
+      "vpEmail": "李副總孟栩 <johnny.lee@hilai-foods.com>",
+      "seoeEmail": "SEOE 團隊 <seoe_team@hilai-foods.com>",
+      "hasRestroom": false
+    },
+    {
+      "brand": "漢來軒",
+      "store": "台中廣三SOGO店",
+      "storeEmail": "hilaixuan@hilai-foods.com",
+      "managerEmails": "林經理正誼 <A2931783@hotmail.com>",
+      "vpEmail": "李副總孟栩 <johnny.lee@hilai-foods.com>",
+      "seoeEmail": "SEOE 團隊 <seoe_team@hilai-foods.com>",
+      "hasRestroom": false
+    },
+    {
+      "brand": "常粵",
+      "store": "高雄富民店",
+      "storeEmail": "yuedaily@hilai-foods.com",
+      "managerEmails": "羅經理智瀚 <chihhan@hilai-foods.com>",
+      "vpEmail": "李副總孟栩 <johnny.lee@hilai-foods.com>",
+      "seoeEmail": "SEOE 團隊 <seoe_team@hilai-foods.com>",
+      "hasRestroom": true
+    }
   ]
 }
   </script>
@@ -1852,19 +2056,68 @@
       cleaningAnswers: {}, // id -> { failed: bool, note: '', photos: [] }
       serviceAnswers: {},  // id -> { failed: bool, note: '', photos: [] }
       hasSigned: false,
-      signerManuallyEdited: false
+      signerManuallyEdited: false,
+      storeConfigs: []
     };
 
     // Init Defaults
-    function init() {
-      // Populate brands
+    function rebuildBrandDropdown(keepSelection) {
       const brandSel = document.getElementById('brandSelect');
-      Object.keys(AUDIT_DATA.brandsStores).forEach(brand => {
+      const storeSel = document.getElementById('storeSelect');
+      const prevBrand = keepSelection ? brandSel.value : '';
+      const prevStore = keepSelection ? storeSel.value : '';
+      brandSel.innerHTML = '<option value="">請選擇品牌</option>';
+      const brandsMap = {};
+      state.storeConfigs.forEach(c => {
+        if (!brandsMap[c.brand]) brandsMap[c.brand] = [];
+        brandsMap[c.brand].push(c.store);
+      });
+      Object.keys(brandsMap).forEach(brand => {
         const opt = document.createElement('option');
         opt.value = brand;
         opt.textContent = brand;
         brandSel.appendChild(opt);
       });
+      if (prevBrand && brandsMap[prevBrand]) {
+        brandSel.value = prevBrand;
+        storeSel.disabled = false;
+        storeSel.innerHTML = '<option value="">請選擇分店</option>';
+        brandsMap[prevBrand].forEach(st => {
+          const opt = document.createElement('option');
+          opt.value = st;
+          opt.textContent = st;
+          storeSel.appendChild(opt);
+        });
+        if (prevStore && brandsMap[prevBrand].includes(prevStore)) {
+          storeSel.value = prevStore;
+        }
+      }
+      updateHeaderMeta();
+    }
+
+    async function loadRemoteStoreConfig() {
+      const gasUrl = 'https://script.google.com/macros/s/AKfycbyAiiRdA65H9MPGRhKyQmwTFzyCXQUsDM4GDWIfDSg5rH3v7tT2zsrgHUmR1Szx_MkutA/exec';
+      const badge = document.getElementById('configSyncBadge');
+      try {
+        const res = await fetch(gasUrl + '?action=getConfig');
+        const data = await res.json();
+        if (data && data.status === 'ok' && Array.isArray(data.stores) && data.stores.length > 0) {
+          state.storeConfigs = data.stores;
+          rebuildBrandDropdown(true);
+          if (badge) {
+            badge.textContent = '已同步試算表最新名單';
+            badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold';
+          }
+        }
+      } catch (e) {
+        // 離線或預覽環境維持使用內建預設名單
+      }
+    }
+
+    function init() {
+      state.storeConfigs = AUDIT_DATA.storeConfigs || [];
+      rebuildBrandDropdown(false);
+      loadRemoteStoreConfig();
 
       // Default date = today
       const today = new Date();
@@ -1933,7 +2186,7 @@
           def.value = '';
           def.textContent = '請選擇分店';
           storeSel.appendChild(def);
-          (AUDIT_DATA.brandsStores[brand] || []).forEach(st => {
+          state.storeConfigs.filter(c => c.brand === brand).map(c => c.store).forEach(st => {
             const opt = document.createElement('option');
             opt.value = st;
             opt.textContent = st;
@@ -1989,10 +2242,8 @@
       if (!document.getElementById('inspector').value.trim()) missing.push('檢視者');
       if (!document.getElementById('dutyManager').value.trim()) missing.push('值班主管');
       if (!document.getElementById('topManager').value.trim()) missing.push('最高主管');
-      const storeEmailVal = document.getElementById('storeEmail').value.trim();
-      if (!storeEmailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(storeEmailVal)) {
-        missing.push('分店公司信箱（格式須正確）');
-      }
+
+
       if (missing.length > 0) {
         showModal('請先完成基本資料填寫', `<p>切換至後續頁面之前，請先填寫以下必填欄位：</p><p class="font-bold text-[#6B1D2F] mt-1">${missing.join('、')}</p>`);
         return false;
@@ -2024,10 +2275,56 @@
       }
     }
 
-    function syncRestroomByStore() {
+    function getCurrentStoreConfig() {
       const brand = document.getElementById('brandSelect').value;
       const store = document.getElementById('storeSelect').value;
-      const hasRestroom = (brand === '常粵' && store === '高雄富民店');
+      return state.storeConfigs.find(c => c.brand === brand && c.store === store) || null;
+    }
+
+    function computeRecipients(cfg) {
+      if (!cfg) return { list: [], tags: [] };
+      const tags = [];
+      const seen = new Set();
+      const addEmails = (role, raw) => {
+        String(raw || '').split(/[,;]+/).map(x => x.trim()).filter(Boolean).forEach(entry => {
+          const m = entry.match(/^(.*?)<([^<>\s]+@[^<>\s]+)>$/);
+          const label = m ? m[1].trim() : '';
+          const email = m ? m[2].trim() : entry.trim();
+          if (!email || !email.includes('@')) return;
+          if (!seen.has(email.toLowerCase())) {
+            seen.add(email.toLowerCase());
+            tags.push({ role, email, label });
+          }
+        });
+      };
+      addEmails('副總', cfg.vpEmail);
+      addEmails('品牌主管', cfg.managerEmails);
+      addEmails('分店', cfg.storeEmail);
+      if (state.auditMode === '分店自評') {
+        addEmails('SEOE團隊', cfg.seoeEmail || 'SEOE 團隊 <seoe_team@hilai-foods.com>');
+      }
+      return { list: tags.map(t => t.email), tags };
+    }
+
+    function updateRecipientsPreview() {
+      const box = document.getElementById('recipientsPreview');
+      if (!box) return;
+      const cfg = getCurrentStoreConfig();
+      if (!cfg) {
+        box.innerHTML = '<span class="text-stone-500">請先選擇品牌與分店，系統將自動帶入副總、品牌主管、分店與團隊</span>';
+        return;
+      }
+      const { tags } = computeRecipients(cfg);
+      const names = tags.map(t => {
+        if (t.role === '分店') return `${cfg.brand}-${cfg.store}`;
+        return t.label || t.email;
+      });
+      box.innerHTML = `<div class="text-xs text-stone-700 leading-relaxed"><span class="font-semibold text-[#6B1D2F]">此報告完成後將寄送給：</span>${names.join('、')}</div>`;
+    }
+
+    function syncRestroomByStore() {
+      const cfg = getCurrentStoreConfig();
+      const hasRestroom = cfg ? !!cfg.hasRestroom : false;
       state.hasRestroom = hasRestroom;
       const toggle = document.getElementById('hasRestroomToggle');
       const label = document.getElementById('restroomStatusText');
@@ -2051,6 +2348,7 @@
       document.getElementById('headerSubtitle').textContent = `${brand} ${store} ｜ ${state.auditMode}`;
       document.getElementById('pdfFilenamePreview').textContent = `${dateStr}_${state.auditMode}_${brand}_${store}.pdf`;
       syncRestroomByStore();
+      updateRecipientsPreview();
     }
 
     function renderCleaningSections() {
@@ -2470,7 +2768,7 @@
           inspector,
           dutyManager: document.getElementById('dutyManager').value.trim(),
           topManager: document.getElementById('topManager').value.trim(),
-          storeEmail: document.getElementById('storeEmail').value.trim()
+          recipients: computeRecipients(getCurrentStoreConfig()).list.join(', ')
         },
         scores: {
           cleaningTotal: calc.cleaningTotal,
