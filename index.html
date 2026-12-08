@@ -2297,7 +2297,9 @@
           }
         });
       };
-      addEmails('副總', cfg.vpEmail);
+      if (state.auditMode === '總部稽核') {
+        addEmails('副總', cfg.vpEmail);
+      }
       addEmails('品牌主管', cfg.managerEmails);
       addEmails('分店', cfg.storeEmail);
       if (state.auditMode === '分店自評') {
