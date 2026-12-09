@@ -80,7 +80,10 @@
         <button type="button" data-tab="service" class="tab-btn flex-1 min-w-[92px] py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white/15 text-white hover:bg-white/25">
           <span>服務檢視 (60%)</span>
         </button>
-        <button type="button" data-tab="summary" class="tab-btn flex-1 min-w-[92px] py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white/15 text-white hover:bg-white/25">
+        <button type="button" data-tab="operations" class="tab-btn flex-1 min-w-[78px] py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white/15 text-white hover:bg-white/25">
+          <span>營運狀況</span>
+        </button>
+        <button type="button" data-tab="summary" class="tab-btn flex-1 min-w-[84px] py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white/15 text-white hover:bg-white/25">
           <span>總表與簽認</span>
         </button>
       </nav>
@@ -242,27 +245,8 @@
 
       <!-- Service Focus & Special -->
       <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 sm:p-5 space-y-4">
-        <h3 class="text-sm font-bold text-[#5C4033] border-b border-stone-100 pb-2">服務重點觀察與營運狀況紀錄</h3>
+        <h3 class="text-sm font-bold text-[#5C4033] border-b border-stone-100 pb-2">服務重點觀察與特殊觀察紀錄</h3>
         <div id="serviceFocusContainer" class="space-y-3"></div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-          <div>
-            <label class="block text-xs font-semibold text-stone-600 mb-1">當餐期業績（元）</label>
-            <input type="text" id="svcRevenue" placeholder="例：185,000" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-stone-600 mb-1">人力安排狀況（應排 / 實際）</label>
-            <input type="text" id="svcStaffing" placeholder="例：12 / 11" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-stone-600 mb-1">營運人力狀況</label>
-            <input type="text" id="svcManpower" placeholder="例：人力充足／外場略忙" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-stone-600 mb-1">來客狀況描述</label>
-            <input type="text" id="svcTraffic" placeholder="例：8成滿、家庭客居多" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
-          </div>
-        </div>
 
         <div class="space-y-2">
           <label class="block text-xs font-bold text-stone-700">特殊觀察（1～4）</label>
@@ -275,11 +259,56 @@
 
       <div class="flex justify-between">
         <button type="button" data-goto="cleaning" class="goto-btn px-4 py-2.5 rounded-xl bg-white border border-stone-300 text-stone-700 text-sm font-semibold">← 清潔檢視</button>
+        <button type="button" data-goto="operations" class="goto-btn px-5 py-2.5 rounded-xl theme-burgundy text-white text-sm font-semibold shadow-sm">下一步：營運狀況 →</button>
+      </div>
+    </section>
+
+    <!-- TAB 4: 營運狀況 -->
+    <section id="tab-operations" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 sm:p-5 space-y-4">
+        <div class="border-b border-stone-100 pb-2.5">
+          <h2 class="text-base font-bold text-[#7A2036]">營運狀況紀錄</h2>
+          <p class="text-xs text-stone-500 mt-0.5">以下全部題項皆為必填，請如實填寫當餐期業績、人力安排與來客狀況</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="svcRevenue" class="block text-xs font-semibold text-stone-700 mb-1.5">當餐期業績（元） <span class="text-red-500">*</span></label>
+            <input type="text" id="svcRevenue" required placeholder="例：185,000" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-[#6B1D2F]/30 focus:border-[#6B1D2F] outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1.5">人力安排狀況 <span class="text-red-500">*</span></label>
+            <div class="flex items-center flex-wrap gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-700">
+              <span class="font-medium text-stone-600">實際</span>
+              <input type="text" id="svcStaffingActual" inputmode="numeric" required placeholder="0" aria-label="實際人數" class="w-14 rounded-lg border border-stone-300 bg-stone-50 px-2 py-1 text-center text-sm font-semibold focus:bg-white focus:ring-2 focus:ring-[#6B1D2F]/30 focus:border-[#6B1D2F] outline-none" />
+              <span class="font-medium text-stone-600">人</span>
+              <span class="text-stone-400 font-bold px-1">/</span>
+              <span class="font-medium text-stone-600">應排</span>
+              <input type="text" id="svcStaffingScheduled" inputmode="numeric" required placeholder="0" aria-label="應排人數" class="w-14 rounded-lg border border-stone-300 bg-stone-50 px-2 py-1 text-center text-sm font-semibold focus:bg-white focus:ring-2 focus:ring-[#6B1D2F]/30 focus:border-[#6B1D2F] outline-none" />
+              <span class="font-medium text-stone-600">人</span>
+            </div>
+          </div>
+
+          <div>
+            <label for="svcManpower" class="block text-xs font-semibold text-stone-700 mb-1.5">營運人力狀況 <span class="text-red-500">*</span></label>
+            <input type="text" id="svcManpower" required placeholder="例：人力充足／外場略忙" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-[#6B1D2F]/30 focus:border-[#6B1D2F] outline-none" />
+          </div>
+
+          <div>
+            <label for="svcTraffic" class="block text-xs font-semibold text-stone-700 mb-1.5">來客狀況描述 <span class="text-red-500">*</span></label>
+            <input type="text" id="svcTraffic" required placeholder="例：8成滿、家庭客居多" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-[#6B1D2F]/30 focus:border-[#6B1D2F] outline-none" />
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-between">
+        <button type="button" data-goto="service" class="goto-btn px-4 py-2.5 rounded-xl bg-white border border-stone-300 text-stone-700 text-sm font-semibold">← 服務檢視</button>
         <button type="button" data-goto="summary" class="goto-btn px-5 py-2.5 rounded-xl theme-burgundy text-white text-sm font-semibold shadow-sm">下一步：總表與簽認 →</button>
       </div>
     </section>
 
-    <!-- TAB 4: 總表與簽認 -->
+    <!-- TAB 5: 總表與簽認 -->
     <section id="tab-summary" class="tab-panel hidden space-y-4">
       <!-- Score Overview Card -->
       <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 sm:p-5 space-y-4">
@@ -357,8 +386,8 @@
 
       <!-- Submit Action -->
       <div class="flex flex-col sm:flex-row gap-3 justify-between items-center pt-2">
-        <button type="button" data-goto="service" class="goto-btn w-full sm:w-auto px-4 py-3 rounded-xl bg-white border border-stone-300 text-stone-700 text-sm font-semibold">
-          ← 返回服務檢視
+        <button type="button" data-goto="operations" class="goto-btn w-full sm:w-auto px-4 py-3 rounded-xl bg-white border border-stone-300 text-stone-700 text-sm font-semibold">
+          ← 返回營運狀況
         </button>
         <button type="button" id="submitAuditBtn" class="w-full sm:w-auto flex-1 max-w-md py-3.5 px-6 rounded-xl theme-burgundy text-white text-base font-bold shadow-md hover:opacity-95 transition flex items-center justify-center gap-2">
           <span>完成簽認 / 轉存 PDF 至 SEOE Team</span>
@@ -2995,6 +3024,25 @@
         return;
       }
 
+      const opsRevenue = document.getElementById('svcRevenue').value.trim();
+      const opsStaffActual = document.getElementById('svcStaffingActual').value.trim();
+      const opsStaffScheduled = document.getElementById('svcStaffingScheduled').value.trim();
+      const opsManpower = document.getElementById('svcManpower').value.trim();
+      const opsTraffic = document.getElementById('svcTraffic').value.trim();
+      const opsMissing = [];
+      if (!opsRevenue) opsMissing.push('當餐期業績（元）');
+      if (!opsStaffActual || !opsStaffScheduled) opsMissing.push('人力安排狀況（實際 / 應排人數）');
+      if (!opsManpower) opsMissing.push('營運人力狀況');
+      if (!opsTraffic) opsMissing.push('來客狀況描述');
+      if (opsMissing.length > 0) {
+        switchTab('operations');
+        showModal('尚有「營運狀況」必填欄位未完成', `
+          <p class="text-xs text-stone-600 mb-2">請完成以下必填的營運狀況項目後再送出：</p>
+          <ul class="list-disc pl-5 text-xs text-red-700 space-y-1">${opsMissing.map(m => `<li>${m}</li>`).join('')}</ul>
+        `);
+        return;
+      }
+
       const calc = recalculateAll();
 
       // 驗證所有不合格項目的必填說明與照片
@@ -3066,10 +3114,10 @@
           document.getElementById('cleanNote4').value.trim()
         ],
         serviceSpecial: {
-          revenue: document.getElementById('svcRevenue').value.trim(),
-          staffing: document.getElementById('svcStaffing').value.trim(),
-          manpowerStatus: document.getElementById('svcManpower').value.trim(),
-          customerTraffic: document.getElementById('svcTraffic').value.trim(),
+          revenue: opsRevenue,
+          staffing: `實際 ${opsStaffActual} 人 / 應排 ${opsStaffScheduled} 人`,
+          manpowerStatus: opsManpower,
+          customerTraffic: opsTraffic,
           notes: [
             document.getElementById('svcNote1').value.trim(),
             document.getElementById('svcNote2').value.trim(),
