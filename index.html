@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
@@ -76,10 +75,10 @@
           <span>基本資料</span>
         </button>
         <button type="button" data-tab="cleaning" class="tab-btn flex-1 min-w-[92px] py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white/15 text-white hover:bg-white/25">
-          <span>清潔 (40%)</span>
+          <span>清潔檢視 (40%)</span>
         </button>
         <button type="button" data-tab="service" class="tab-btn flex-1 min-w-[92px] py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white/15 text-white hover:bg-white/25">
-          <span>服務 (60%)</span>
+          <span>服務檢視 (60%)</span>
         </button>
         <button type="button" data-tab="summary" class="tab-btn flex-1 min-w-[92px] py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white/15 text-white hover:bg-white/25">
           <span>總表與簽認</span>
@@ -110,7 +109,7 @@
               <span class="font-bold text-stone-800">總部稽核</span>
               <span class="text-xs px-2 py-0.5 rounded-full bg-stone-100 text-stone-500">點擊切換</span>
             </div>
-            <p class="text-xs text-stone-600 mt-1">總部團隊每兩個月現場執行稽核評鑑</p>
+            <p class="text-xs text-stone-600 mt-1">總部SEOE團隊非預告式稽核</p>
           </button>
         </div>
       </div>
@@ -162,7 +161,7 @@
               <span id="configSyncBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-stone-100 text-stone-500">預設名單</span>
             </div>
             <div id="recipientsPreview" class="rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-xs text-stone-500">
-              請先選擇品牌與分店，系統將自動帶入副總、品牌主管、分店與團隊信箱
+              請先選擇品牌與分店，系統將依檢視模式自動帶入對應通知信箱
             </div>
           </div>
         </div>
@@ -234,7 +233,7 @@
       <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 space-y-3">
         <div>
           <h2 class="text-base font-bold text-[#5C4033]">餐廳服務檢視表（佔總分 60%）</h2>
-          <p class="text-xs text-stone-500">一般題項扣 5 分、※重點題項扣 8 分；勾選不合格時說明為必填，僅「服裝儀容」需附照片</p>
+          <p class="text-xs text-stone-500">一般題項扣 5 分、※重點題項扣 8 分；勾選不合格時說明為必填，「服裝儀容」缺失需附照片</p>
         </div>
         <div id="serviceSectionNav" class="flex flex-wrap gap-1.5"></div>
       </div>
@@ -287,7 +286,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-3">
           <h2 class="text-base font-bold theme-burgundy-text">分數總表預覽</h2>
           <div id="finalGradeBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
-            優良達標 (≥ 70.0)
+            達標 (≥ 70.0)
           </div>
         </div>
 
@@ -362,7 +361,7 @@
           ← 返回服務檢視
         </button>
         <button type="button" id="submitAuditBtn" class="w-full sm:w-auto flex-1 max-w-md py-3.5 px-6 rounded-xl theme-burgundy text-white text-base font-bold shadow-md hover:opacity-95 transition flex items-center justify-center gap-2">
-          <span>完成簽認並轉存 PDF 至雲端硬碟</span>
+          <span>完成簽認 / 轉存 PDF 至 SEOE Team</span>
         </button>
       </div>
     </section>
@@ -371,7 +370,7 @@
 
   <footer class="max-w-4xl mx-auto px-3 sm:px-5 pt-4 pb-6 text-center text-xs text-stone-400 space-y-1">
     <div>Copyright © 2026 Hi-Lai Foods - SEOE Team. All Rights Reserved.</div>
-    <div>．僅供內部同仁稽核與自評使用．</div>
+    <div>．僅供內部同仁自評與稽核使用．</div>
   </footer>
 
   <!-- HQ Passcode Verification Modal -->
@@ -2438,7 +2437,7 @@
       if (!box) return;
       const cfg = getCurrentStoreConfig();
       if (!cfg) {
-        box.innerHTML = '<span class="text-stone-500">請先選擇品牌與分店，系統將自動帶入副總、品牌主管、分店與團隊</span>';
+        box.innerHTML = '<span class="text-stone-500">請先選擇品牌與分店，系統將依檢視模式自動帶入對應通知信箱</span>';
         return;
       }
       const { tags } = computeRecipients(cfg);
@@ -2496,7 +2495,7 @@
             if (catEl) {
               lockTag = document.createElement('span');
               lockTag.className = 'phone-lock-tag ml-1.5 inline-block px-1.5 py-0.5 rounded bg-stone-200 text-stone-600 text-[10px] font-semibold';
-              lockTag.textContent = '已鎖定（由後台電話表單帶入）';
+              lockTag.textContent = '已鎖定（由後台電話檢視表單帶入）';
               catEl.appendChild(lockTag);
             }
           }
@@ -2895,7 +2894,7 @@
       const warnTh = Number(state.settings.warnThreshold) || 60;
       const badge = document.getElementById('finalGradeBadge');
       if (totalScore >= passTh) {
-        badge.textContent = `優良達標 (≥ ${passTh.toFixed(1)})`;
+        badge.textContent = `達標 (≥ ${passTh.toFixed(1)})`;
         badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
       } else if (totalScore >= warnTh) {
         badge.textContent = `待加強 (${warnTh.toFixed(1)}–${(passTh - 0.1).toFixed(1)})`;
@@ -3097,20 +3096,20 @@
             <div><b>總成績：</b>${calc.totalScore} 分（清潔 ${calc.cleaningTotal} / 服務 ${calc.serviceTotal}）</div>
             <div><b>預計存檔檔名：</b>${filename}</div>
           </div>
-          <p class="text-xs text-stone-500">部署完成後，只要在「基本資料」貼上 GAS 網址，按下此按鈕就會自動產出 PDF 並存進你的 Google 雲端硬碟。</p>
+          <p class="text-xs text-stone-500">部署完成後，只要在「基本資料」貼上 GAS 網址，按下此按鈕就會自動產出 PDF 並轉存至 SEOE Team。</p>
         `);
         return;
       }
 
       const btn = document.getElementById('submitAuditBtn');
       btn.disabled = true;
-      btn.innerHTML = '<span>正在產生 PDF 並上傳至雲端硬碟...</span>';
+      btn.innerHTML = '<span>正在產生 PDF 並轉存至 SEOE Team...</span>';
 
       const onSuccess = (data) => {
         btn.disabled = false;
-        btn.innerHTML = '<span>完成簽認並轉存 PDF 至雲端硬碟</span>';
+        btn.innerHTML = '<span>完成簽認 / 轉存 PDF 至 SEOE Team</span>';
         showModal('上傳與 PDF 歸檔成功', `
-          <p class="text-emerald-700 font-semibold">已成功轉存 PDF 至你的 Google 雲端硬碟！</p>
+          <p class="text-emerald-700 font-semibold">已成功轉存 PDF 至 SEOE Team！</p>
           <div class="text-xs space-y-1.5 pt-1">
             <div><b>檔案名稱：</b>${data.fileName}</div>
             ${data.emailSent ? `<div class="text-emerald-700"><b>信件通知：</b>已同步寄送 PDF 至 ${data.sentTo || ''}</div>` : ''}
@@ -3120,7 +3119,7 @@
       };
       const onError = (msg) => {
         btn.disabled = false;
-        btn.innerHTML = '<span>完成簽認並轉存 PDF 至雲端硬碟</span>';
+        btn.innerHTML = '<span>完成簽認 / 轉存 PDF 至 SEOE Team</span>';
         showModal('上傳失敗', `<p class="text-red-600">${msg || '發生未知錯誤'}</p>`);
       };
 
