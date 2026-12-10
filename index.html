@@ -31,6 +31,17 @@
       -webkit-appearance: none;
       appearance: none;
     }
+    [id^="clean-sec-"], [id^="svc-sec-"] {
+      scroll-margin-top: 142px;
+    }
+    @media (max-width: 640px) {
+      input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+        font-size: 16px !important;
+      }
+      body {
+        padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen pb-24">
@@ -71,19 +82,19 @@
 
       <!-- Navigation Tabs -->
       <nav class="flex gap-1.5 mt-3 overflow-x-auto no-scrollbar" aria-label="分頁導覽">
-        <button type="button" data-tab="basic" class="tab-btn flex-1 min-w-[78px] py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white text-[#6B1D2F] shadow-sm">
+        <button type="button" data-tab="basic" class="tab-btn shrink-0 sm:flex-1 whitespace-nowrap py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white text-[#6B1D2F] shadow-sm">
           <span>基本資料</span>
         </button>
-        <button type="button" data-tab="cleaning" class="tab-btn flex-1 min-w-[92px] py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white/15 text-white hover:bg-white/25">
+        <button type="button" data-tab="cleaning" class="tab-btn shrink-0 sm:flex-1 whitespace-nowrap py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white/15 text-white hover:bg-white/25">
           <span>清潔檢視 (40%)</span>
         </button>
-        <button type="button" data-tab="service" class="tab-btn flex-1 min-w-[92px] py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white/15 text-white hover:bg-white/25">
+        <button type="button" data-tab="service" class="tab-btn shrink-0 sm:flex-1 whitespace-nowrap py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white/15 text-white hover:bg-white/25">
           <span>服務檢視 (60%)</span>
         </button>
-        <button type="button" data-tab="operations" class="tab-btn flex-1 min-w-[78px] py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white/15 text-white hover:bg-white/25">
+        <button type="button" data-tab="operations" class="tab-btn shrink-0 sm:flex-1 whitespace-nowrap py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white/15 text-white hover:bg-white/25">
           <span>營運狀況</span>
         </button>
-        <button type="button" data-tab="summary" class="tab-btn flex-1 min-w-[84px] py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white/15 text-white hover:bg-white/25">
+        <button type="button" data-tab="summary" class="tab-btn shrink-0 sm:flex-1 whitespace-nowrap py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white/15 text-white hover:bg-white/25">
           <span>總表與簽認</span>
         </button>
       </nav>
@@ -2418,8 +2429,11 @@
       document.querySelectorAll('.tab-btn').forEach(b => {
         const active = b.dataset.tab === tabName;
         b.className = active
-          ? 'tab-btn flex-1 min-w-[78px] py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white text-[#6B1D2F] shadow-sm'
-          : 'tab-btn flex-1 min-w-[78px] py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white/15 text-white hover:bg-white/25';
+          ? 'tab-btn shrink-0 sm:flex-1 whitespace-nowrap py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white text-[#6B1D2F] shadow-sm'
+          : 'tab-btn shrink-0 sm:flex-1 whitespace-nowrap py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white/15 text-white hover:bg-white/25';
+        if (active && typeof b.scrollIntoView === 'function') {
+          b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
       });
 
       if (tabName === 'summary') {
@@ -3054,9 +3068,26 @@
       const ratio = window.devicePixelRatio || 1;
       const rect = sigCanvas.getBoundingClientRect();
       if (rect.width === 0) return;
-      sigCanvas.width = rect.width * ratio;
-      sigCanvas.height = rect.height * ratio;
+      const targetW = Math.round(rect.width * ratio);
+      const targetH = Math.round(rect.height * ratio);
+      if (sigCanvas.width === targetW && sigCanvas.height === targetH) return;
+      let prevDataUrl = null;
+      if (state.hasSigned && sigCanvas.width > 0 && sigCanvas.height > 0) {
+        try { prevDataUrl = sigCanvas.toDataURL('image/png'); } catch (e) {}
+      }
+      sigCanvas.width = targetW;
+      sigCanvas.height = targetH;
       sigCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      if (prevDataUrl) {
+        const img = new Image();
+        img.onload = () => {
+          sigCtx.save();
+          sigCtx.setTransform(1, 0, 0, 1, 0, 0);
+          sigCtx.drawImage(img, 0, 0, targetW, targetH);
+          sigCtx.restore();
+        };
+        img.src = prevDataUrl;
+      }
     }
 
     async function handleSubmit() {
