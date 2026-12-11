@@ -236,6 +236,21 @@
         </div>
       </div>
 
+      <!-- Other Cleaning Photos (Optional) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2 border-b border-stone-100 pb-2">
+          <div>
+            <h3 class="text-sm font-bold text-[#8C3347]">其他檢視照片</h3>
+            <p class="text-[11px] text-stone-500 mt-0.5">選填；如有不扣分之清潔紀錄或補充現場照片可於此上傳（支援多張）</p>
+          </div>
+          <label class="shrink-0 cursor-pointer px-3 py-2 rounded-xl bg-[#8C3347] text-white text-xs font-semibold hover:opacity-90 transition">
+            + 上傳照片
+            <input type="file" id="cleanOtherPhotoInput" accept="image/*" multiple class="hidden" />
+          </label>
+        </div>
+        <div id="cleanOtherPhotosGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+
       <div class="flex justify-between">
         <button type="button" data-goto="basic" class="goto-btn px-4 py-2.5 rounded-xl bg-white border border-stone-300 text-stone-700 text-sm font-semibold">← 基本資料</button>
         <button type="button" data-goto="service" class="goto-btn px-5 py-2.5 rounded-xl theme-service text-white text-sm font-semibold shadow-sm">下一步：服務檢視 →</button>
@@ -421,6 +436,20 @@
     </section>
 
   </main>
+
+  <!-- Photo Lightbox Modal -->
+  <div id="photoLightboxModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="if(event.target===this) closePhotoLightbox()">
+    <div class="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-stone-200 bg-stone-50">
+        <div id="lightboxTitle" class="text-xs sm:text-sm font-bold text-stone-800 truncate pr-3">照片檢視</div>
+        <button type="button" onclick="closePhotoLightbox()" class="w-8 h-8 rounded-full bg-stone-200 hover:bg-stone-300 text-stone-700 font-bold text-sm flex items-center justify-center shrink-0">✕</button>
+      </div>
+      <div class="p-3 bg-stone-900 flex items-center justify-center overflow-auto flex-1">
+        <img id="lightboxImg" src="" alt="放大照片" class="max-w-full max-h-[70vh] object-contain rounded" />
+      </div>
+      <div id="lightboxNote" class="hidden px-4 py-2.5 text-xs text-stone-700 bg-stone-50 border-t border-stone-200"></div>
+    </div>
+  </div>
 
   <footer class="max-w-4xl mx-auto px-3 sm:px-5 pt-4 pb-6 text-center text-xs text-stone-400 space-y-1">
     <div>Copyright © 2026 Hi-Lai Foods - SEOE Team. All Rights Reserved.</div>
@@ -2104,6 +2133,7 @@
       storeConfigs: [],
       phoneCheckCache: {},
       currentPhoneCallLogs: [],
+      cleaningOtherPhotos: [], // [{ dataUrl, note }]
       serviceOtherPhotos: [], // [{ dataUrl, note }]
       settings: { formVersion: '20260901版', passThreshold: 70, warnThreshold: 60 },
       focusItems: {
@@ -2173,6 +2203,7 @@
             if (data.focus.cleaning && data.focus.cleaning.length) state.focusItems.cleaning = data.focus.cleaning;
             if (data.focus.service && data.focus.service.length) state.focusItems.service = data.focus.service;
             renderFocusItems();
+      renderCleaningOtherPhotos();
       renderServiceOtherPhotos();
           }
           if (Array.isArray(data.cleaningSections) && data.cleaningSections.length > 0) {
@@ -2306,6 +2337,19 @@
       document.getElementById('confirmModalBtn').addEventListener('click', hideModal);
 
       // Submit
+      const cleanOtherInp = document.getElementById('cleanOtherPhotoInput');
+      if (cleanOtherInp) {
+        cleanOtherInp.addEventListener('change', async (e) => {
+          const files = Array.from(e.target.files || []);
+          if (!files.length) return;
+          for (const file of files) {
+            const compressed = await compressImage(file, 900, 0.72);
+            state.cleaningOtherPhotos.push({ dataUrl: compressed, note: '' });
+          }
+          e.target.value = '';
+          renderCleaningOtherPhotos();
+        });
+      }
       const otherPhotoInp = document.getElementById('svcOtherPhotoInput');
       if (otherPhotoInp) {
         otherPhotoInp.addEventListener('change', async (e) => {
@@ -2320,6 +2364,37 @@
         });
       }
       document.getElementById('submitAuditBtn').addEventListener('click', handleSubmit);
+    }
+
+    function renderCleaningOtherPhotos() {
+      const grid = document.getElementById('cleanOtherPhotosGrid');
+      if (!grid) return;
+      if (!state.cleaningOtherPhotos.length) {
+        grid.innerHTML = '<div class="sm:col-span-2 text-xs text-stone-400">尚未上傳其他檢視照片</div>';
+        return;
+      }
+      grid.innerHTML = state.cleaningOtherPhotos.map((p, idx) => `
+        <div class="rounded-xl border border-stone-200 bg-stone-50 p-2.5 space-y-2">
+          <div class="relative bg-white rounded-lg border border-stone-200 overflow-hidden flex items-center justify-center h-40">
+            <img src="${p.dataUrl}" alt="清潔其他檢視照片 ${idx + 1}" class="max-h-full max-w-full object-contain" />
+            <button type="button" data-del-clean-other-photo="${idx}" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/65 text-white text-xs font-bold flex items-center justify-center hover:bg-red-600">×</button>
+          </div>
+          <input type="text" data-clean-other-photo-note="${idx}" value="${escapeHtmlStr(p.note || '')}" placeholder="照片說明（選填）" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#8C3347]" />
+        </div>
+      `).join('');
+      grid.querySelectorAll('[data-del-clean-other-photo]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.delCleanOtherPhoto);
+          state.cleaningOtherPhotos.splice(idx, 1);
+          renderCleaningOtherPhotos();
+        });
+      });
+      grid.querySelectorAll('[data-clean-other-photo-note]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const idx = Number(inp.dataset.cleanOtherPhotoNote);
+          if (state.cleaningOtherPhotos[idx]) state.cleaningOtherPhotos[idx].note = inp.value;
+        });
+      });
     }
 
     function renderServiceOtherPhotos() {
@@ -3064,20 +3139,77 @@
       const allDed = [...cleanDeductions.map(d => ({ ...d, group: '清潔' })), ...serviceDeductions.map(d => ({ ...d, group: '服務' }))];
       document.getElementById('deductionCountText').textContent = allDed.length;
       const listEl = document.getElementById('deductionSummaryList');
+      const previewRegistry = [];
+      let summaryHtml = '';
+
       if (allDed.length === 0) {
-        listEl.innerHTML = '<div class="text-emerald-700 font-medium">目前無任何不合格扣分項目。</div>';
+        summaryHtml += '<div class="text-emerald-700 font-medium">目前無任何不合格扣分項目。</div>';
       } else {
-        listEl.innerHTML = allDed.map(d => `
-          <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 flex items-start justify-between gap-2">
-            <div>
-              <span class="font-bold ${d.group === '清潔' ? 'text-[#8C3347]' : 'text-[#5C4033]'}">[${d.group}｜${d.section}]</span>
-              <span>${d.text}</span>
-              ${d.photos && d.photos.length ? `<span class="ml-1 text-sky-700 font-semibold">(${d.photos.length} 張照片)</span>` : ''}
+        summaryHtml += allDed.map(d => {
+          const thumbs = (d.photos || []).map((src, pIdx) => {
+            const pId = previewRegistry.length;
+            previewRegistry.push({
+              src,
+              title: `[${d.group}｜${d.section}] #${d.num} (${pIdx + 1}/${d.photos.length})`,
+              note: d.note ? `缺失說明：${d.note}` : ''
+            });
+            return `<button type="button" data-preview-idx="${pId}" class="group relative w-16 h-16 rounded-lg border border-stone-300 bg-white overflow-hidden shrink-0 hover:ring-2 hover:ring-[#6B1D2F] transition">
+              <img src="${src}" alt="缺失照片" class="w-full h-full object-cover" />
+              <span class="absolute bottom-0 right-0 bg-black/55 text-white text-[9px] px-1 leading-tight">放大</span>
+            </button>`;
+          }).join('');
+          return `
+            <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="font-bold ${d.group === '清潔' ? 'text-[#8C3347]' : 'text-[#5C4033]'}">[${d.group}｜${d.section}]</span>
+                  <span>${escapeHtmlStr(d.text)}</span>
+                  ${d.photos && d.photos.length ? `<span class="ml-1 text-sky-700 font-semibold">(${d.photos.length} 張照片)</span>` : ''}
+                </div>
+                <span class="font-bold text-red-600 shrink-0">-${d.deduction}</span>
+              </div>
+              ${d.note ? `<div class="text-[11px] text-stone-600 bg-white rounded-lg border border-stone-200 px-2.5 py-1.5">說明：${escapeHtmlStr(d.note)}</div>` : ''}
+              ${thumbs ? `<div class="flex flex-wrap gap-2 pt-0.5">${thumbs}</div>` : ''}
             </div>
-            <span class="font-bold text-red-600 shrink-0">-${d.deduction}</span>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
+
+      const otherGroups = [
+        { label: '清潔｜其他檢視照片', color: 'text-[#8C3347]', items: state.cleaningOtherPhotos || [] },
+        { label: '服務｜其他檢視照片', color: 'text-[#5C4033]', items: state.serviceOtherPhotos || [] }
+      ].filter(g => g.items.length > 0);
+
+      if (otherGroups.length > 0) {
+        summaryHtml += otherGroups.map(g => {
+          const thumbs = g.items.map((p, idx) => {
+            const pId = previewRegistry.length;
+            previewRegistry.push({
+              src: p.dataUrl,
+              title: `${g.label} (${idx + 1}/${g.items.length})`,
+              note: p.note ? `照片說明：${p.note}` : ''
+            });
+            return `<button type="button" data-preview-idx="${pId}" class="group relative w-16 h-16 rounded-lg border border-stone-300 bg-white overflow-hidden shrink-0 hover:ring-2 hover:ring-[#6B1D2F] transition">
+              <img src="${p.dataUrl}" alt="${g.label}" class="w-full h-full object-cover" />
+              <span class="absolute bottom-0 right-0 bg-black/55 text-white text-[9px] px-1 leading-tight">放大</span>
+            </button>`;
+          }).join('');
+          return `
+            <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 space-y-2">
+              <div class="font-bold ${g.color}">${g.label}（共 ${g.items.length} 張）</div>
+              <div class="flex flex-wrap gap-2">${thumbs}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      listEl.innerHTML = summaryHtml;
+      listEl.querySelectorAll('[data-preview-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = previewRegistry[Number(btn.dataset.previewIdx)];
+          if (item) openPhotoLightbox(item.src, item.title, item.note);
+        });
+      });
 
       return { cleaningTotal, serviceTotal, totalScore, pestPenalty, cleaningSections: cleanSecResults, serviceSections: serviceSecResults, cleanDeductions, serviceDeductions };
     }
@@ -3234,6 +3366,7 @@
           serviceSections: calc.serviceSections
         },
         cleaningDeductions: calc.cleanDeductions,
+        cleaningOtherPhotos: (state.cleaningOtherPhotos || []).map(p => ({ dataUrl: p.dataUrl, note: (p.note || '').trim() })),
         serviceDeductions: calc.serviceDeductions,
         serviceOtherPhotos: (state.serviceOtherPhotos || []).map(p => ({ dataUrl: p.dataUrl, note: (p.note || '').trim() })),
         cleaningFocus: (state.focusItems.cleaning || []).map((f, idx) => ({
@@ -3333,6 +3466,34 @@
       } catch (err) {
         onError('無法連線至 GAS 後端：' + err.message);
       }
+    }
+
+    function openPhotoLightbox(src, title, note) {
+      const m = document.getElementById('photoLightboxModal');
+      const img = document.getElementById('lightboxImg');
+      const t = document.getElementById('lightboxTitle');
+      const n = document.getElementById('lightboxNote');
+      if (!m || !img) return;
+      img.src = src || '';
+      if (t) t.textContent = title || '照片檢視';
+      if (n) {
+        if (note) {
+          n.textContent = note;
+          n.classList.remove('hidden');
+        } else {
+          n.textContent = '';
+          n.classList.add('hidden');
+        }
+      }
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closePhotoLightbox() {
+      const m = document.getElementById('photoLightboxModal');
+      if (!m) return;
+      m.classList.add('hidden');
+      m.classList.remove('flex');
     }
 
     function showModal(title, html) {
