@@ -487,6 +487,21 @@
     </div>
   </div>
 
+  <!-- Duplicate Submission Confirmation Modal -->
+  <div id="duplicateConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="dupConfirmTitle" class="text-base font-bold text-amber-700">重複送出提醒</h3>
+        <button type="button" id="closeDupConfirmBtn" class="text-stone-400 hover:text-stone-600 text-lg font-bold px-2">✕</button>
+      </div>
+      <div id="dupConfirmBody" class="text-sm text-stone-700 space-y-2"></div>
+      <div class="pt-2 flex justify-end gap-2">
+        <button type="button" id="cancelDupConfirmBtn" class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-semibold">取消送出</button>
+        <button type="button" id="proceedDupConfirmBtn" class="px-4 py-2 rounded-xl theme-burgundy text-white text-sm font-semibold">仍要送出</button>
+      </div>
+    </div>
+  </div>
+
   <script id="audit-data" type="application/json">
 {
   "brandsStores": {
@@ -2135,6 +2150,8 @@
       currentPhoneCallLogs: [],
       cleaningOtherPhotos: [], // [{ dataUrl, note }]
       serviceOtherPhotos: [], // [{ dataUrl, note }]
+      isSubmitting: false,
+      submitHistory: {}, // key -> { count, lastFileName, lastFileUrl }
       settings: { formVersion: '20260901版', passThreshold: 70, warnThreshold: 60 },
       focusItems: {
         cleaning: [
@@ -3284,6 +3301,7 @@
     }
 
     async function handleSubmit() {
+      if (state.isSubmitting) return;
       const brand = document.getElementById('brandSelect').value;
       const store = document.getElementById('storeSelect').value;
       const inspector = document.getElementById('inspector').value.trim();
@@ -3422,12 +3440,60 @@
       }
 
       const btn = document.getElementById('submitAuditBtn');
+      const submitKey = `${state.auditMode}|${brand}|${store}|${inspectionDate}`;
+      const prevSessionSubmit = state.submitHistory[submitKey];
+      let userConfirmedDup = false;
+
+      if (prevSessionSubmit && prevSessionSubmit.count >= 1) {
+        const proceed = await confirmDuplicateSubmit('重複送出提醒', `
+          <p class="text-amber-800 font-semibold">這份報告剛才已經成功送出過 ${prevSessionSubmit.count} 次了！</p>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs space-y-1">
+            <div><b>評鑑方式／分店：</b>${state.auditMode}｜${brand} ${store}</div>
+            <div><b>檢視日期：</b>${inspectionDate}</div>
+            ${prevSessionSubmit.lastFileName ? `<div><b>前次檔名：</b>${prevSessionSubmit.lastFileName}</div>` : ''}
+          </div>
+          <p class="text-xs text-stone-600">請確認是否真的需要再次送出並產生新的 PDF？</p>
+        `);
+        if (!proceed) return;
+        userConfirmedDup = true;
+      }
+
+      if (!userConfirmedDup) {
+        btn.disabled = true;
+        btn.innerHTML = '<span>正在檢查本月是否已有紀錄...</span>';
+        try {
+          const dupRes = await fetch(`${gasUrl}?action=checkDuplicateReport&auditMode=${encodeURIComponent(state.auditMode)}&brand=${encodeURIComponent(brand)}&store=${encodeURIComponent(store)}&inspectionDate=${encodeURIComponent(inspectionDate)}`);
+          const dupData = await dupRes.json();
+          if (dupData && dupData.status === 'ok' && dupData.exists && Array.isArray(dupData.files) && dupData.files.length > 0) {
+            btn.disabled = false;
+            btn.innerHTML = '<span>完成簽認 / 轉存 PDF 至 SEOE Team</span>';
+            const filesHtml = dupData.files.map(f => `<li><a href="${f.url}" target="_blank" class="text-[#6B1D2F] underline font-medium">${f.name} ↗</a></li>`).join('');
+            const proceedMonth = await confirmDuplicateSubmit('本月已有送出紀錄提醒', `
+              <p class="text-amber-800 font-semibold">系統偵測到「${state.auditMode}｜${brand} ${store}」在 ${dupData.monthLabel || '本月'} 已有送出紀錄：</p>
+              <ul class="list-disc pl-5 text-xs space-y-1 max-h-32 overflow-y-auto bg-amber-50 border border-amber-200 rounded-xl p-2.5">${filesHtml}</ul>
+              <p class="text-xs text-stone-600">為避免重複建立報告，請確認是否仍要送出本次檢視？</p>
+            `);
+            if (!proceedMonth) return;
+          }
+        } catch (dupErr) {
+          // 若檢查連線失敗則不阻擋正常送出
+        }
+      }
+
+      state.isSubmitting = true;
       btn.disabled = true;
       btn.innerHTML = '<span>正在產生 PDF 並轉存至 SEOE Team...</span>';
 
       const onSuccess = (data) => {
+        state.isSubmitting = false;
         btn.disabled = false;
         btn.innerHTML = '<span>完成簽認 / 轉存 PDF 至 SEOE Team</span>';
+        const prev = state.submitHistory[submitKey] || { count: 0 };
+        state.submitHistory[submitKey] = {
+          count: prev.count + 1,
+          lastFileName: data.fileName || '',
+          lastFileUrl: data.fileUrl || ''
+        };
         showModal('上傳與 PDF 歸檔成功', `
           <p class="text-emerald-700 font-semibold">已成功轉存 PDF 至 SEOE Team！</p>
           <div class="text-xs space-y-1.5 pt-1">
@@ -3438,6 +3504,7 @@
         `);
       };
       const onError = (msg) => {
+        state.isSubmitting = false;
         btn.disabled = false;
         btn.innerHTML = '<span>完成簽認 / 轉存 PDF 至 SEOE Team</span>';
         showModal('上傳失敗', `<p class="text-red-600">${msg || '發生未知錯誤'}</p>`);
@@ -3494,6 +3561,38 @@
       if (!m) return;
       m.classList.add('hidden');
       m.classList.remove('flex');
+    }
+
+    function confirmDuplicateSubmit(title, html) {
+      return new Promise((resolve) => {
+        const m = document.getElementById('duplicateConfirmModal');
+        const t = document.getElementById('dupConfirmTitle');
+        const b = document.getElementById('dupConfirmBody');
+        const btnCancel = document.getElementById('cancelDupConfirmBtn');
+        const btnClose = document.getElementById('closeDupConfirmBtn');
+        const btnProceed = document.getElementById('proceedDupConfirmBtn');
+        if (!m || !t || !b || !btnCancel || !btnProceed) {
+          resolve(window.confirm(title));
+          return;
+        }
+        t.textContent = title || '重複送出提醒';
+        b.innerHTML = html || '';
+        const cleanup = (ans) => {
+          m.classList.add('hidden');
+          m.classList.remove('flex');
+          btnCancel.removeEventListener('click', onCancel);
+          if (btnClose) btnClose.removeEventListener('click', onCancel);
+          btnProceed.removeEventListener('click', onProceed);
+          resolve(ans);
+        };
+        const onCancel = () => cleanup(false);
+        const onProceed = () => cleanup(true);
+        btnCancel.addEventListener('click', onCancel);
+        if (btnClose) btnClose.addEventListener('click', onCancel);
+        btnProceed.addEventListener('click', onProceed);
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      });
     }
 
     function showModal(title, html) {
