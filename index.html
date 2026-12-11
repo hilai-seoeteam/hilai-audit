@@ -267,6 +267,21 @@
         </div>
       </div>
 
+      <!-- Other Service Photos (Optional) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2 border-b border-stone-100 pb-2">
+          <div>
+            <h3 class="text-sm font-bold text-[#5C4033]">其他檢視照片</h3>
+            <p class="text-[11px] text-stone-500 mt-0.5">選填；如有其他服務相關現場照片可於此補充上傳（支援多張）</p>
+          </div>
+          <label class="shrink-0 cursor-pointer px-3 py-2 rounded-xl bg-[#5C4033] text-white text-xs font-semibold hover:opacity-90 transition">
+            + 上傳照片
+            <input type="file" id="svcOtherPhotoInput" accept="image/*" multiple class="hidden" />
+          </label>
+        </div>
+        <div id="svcOtherPhotosGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+
       <div class="flex justify-between">
         <button type="button" data-goto="cleaning" class="goto-btn px-4 py-2.5 rounded-xl bg-white border border-stone-300 text-stone-700 text-sm font-semibold">← 清潔檢視</button>
         <button type="button" data-goto="operations" class="goto-btn px-5 py-2.5 rounded-xl theme-burgundy text-white text-sm font-semibold shadow-sm">下一步：營運狀況 →</button>
@@ -2089,6 +2104,7 @@
       storeConfigs: [],
       phoneCheckCache: {},
       currentPhoneCallLogs: [],
+      serviceOtherPhotos: [], // [{ dataUrl, note }]
       settings: { formVersion: '20260901版', passThreshold: 70, warnThreshold: 60 },
       focusItems: {
         cleaning: [
@@ -2157,6 +2173,7 @@
             if (data.focus.cleaning && data.focus.cleaning.length) state.focusItems.cleaning = data.focus.cleaning;
             if (data.focus.service && data.focus.service.length) state.focusItems.service = data.focus.service;
             renderFocusItems();
+      renderServiceOtherPhotos();
           }
           if (Array.isArray(data.cleaningSections) && data.cleaningSections.length > 0) {
             AUDIT_DATA.cleaningSections = data.cleaningSections;
@@ -2289,7 +2306,51 @@
       document.getElementById('confirmModalBtn').addEventListener('click', hideModal);
 
       // Submit
+      const otherPhotoInp = document.getElementById('svcOtherPhotoInput');
+      if (otherPhotoInp) {
+        otherPhotoInp.addEventListener('change', async (e) => {
+          const files = Array.from(e.target.files || []);
+          if (!files.length) return;
+          for (const file of files) {
+            const compressed = await compressImage(file, 900, 0.72);
+            state.serviceOtherPhotos.push({ dataUrl: compressed, note: '' });
+          }
+          e.target.value = '';
+          renderServiceOtherPhotos();
+        });
+      }
       document.getElementById('submitAuditBtn').addEventListener('click', handleSubmit);
+    }
+
+    function renderServiceOtherPhotos() {
+      const grid = document.getElementById('svcOtherPhotosGrid');
+      if (!grid) return;
+      if (!state.serviceOtherPhotos.length) {
+        grid.innerHTML = '<div class="sm:col-span-2 text-xs text-stone-400">尚未上傳其他檢視照片</div>';
+        return;
+      }
+      grid.innerHTML = state.serviceOtherPhotos.map((p, idx) => `
+        <div class="rounded-xl border border-stone-200 bg-stone-50 p-2.5 space-y-2">
+          <div class="relative bg-white rounded-lg border border-stone-200 overflow-hidden flex items-center justify-center h-40">
+            <img src="${p.dataUrl}" alt="其他檢視照片 ${idx + 1}" class="max-h-full max-w-full object-contain" />
+            <button type="button" data-del-other-photo="${idx}" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/65 text-white text-xs font-bold flex items-center justify-center hover:bg-red-600">×</button>
+          </div>
+          <input type="text" data-other-photo-note="${idx}" value="${escapeHtmlStr(p.note || '')}" placeholder="照片說明（選填）" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#5C4033]" />
+        </div>
+      `).join('');
+      grid.querySelectorAll('[data-del-other-photo]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.delOtherPhoto);
+          state.serviceOtherPhotos.splice(idx, 1);
+          renderServiceOtherPhotos();
+        });
+      });
+      grid.querySelectorAll('[data-other-photo-note]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const idx = Number(inp.dataset.otherPhotoNote);
+          if (state.serviceOtherPhotos[idx]) state.serviceOtherPhotos[idx].note = inp.value;
+        });
+      });
     }
 
     function validateBasicInfo() {
@@ -3174,6 +3235,7 @@
         },
         cleaningDeductions: calc.cleanDeductions,
         serviceDeductions: calc.serviceDeductions,
+        serviceOtherPhotos: (state.serviceOtherPhotos || []).map(p => ({ dataUrl: p.dataUrl, note: (p.note || '').trim() })),
         cleaningFocus: (state.focusItems.cleaning || []).map((f, idx) => ({
           question: f.question,
           answer: (document.getElementById(`cleanFocusAns_${idx}`) || {}).value || '是',
