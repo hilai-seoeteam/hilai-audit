@@ -2938,7 +2938,10 @@
 
         const listEl = card.querySelector(`#list-C-${sec.code}`);
         sec.items.forEach(item => {
-          state.cleaningAnswers[item.id] = { failed: false, note: '', photos: [] };
+          const prev = state.cleaningAnswers[item.id];
+          state.cleaningAnswers[item.id] = (prev && typeof prev === 'object')
+            ? { failed: !!prev.failed, note: prev.note || '', photos: Array.isArray(prev.photos) ? prev.photos : [] }
+            : { failed: false, note: '', photos: [] };
           listEl.appendChild(createChecklistRow(item, 'cleaning', true));
         });
       });
@@ -2974,7 +2977,10 @@
 
         const listEl = card.querySelector(`#list-S-${sec.code}`);
         sec.items.forEach(item => {
-          state.serviceAnswers[item.id] = { failed: false, note: '', photos: [] };
+          const prev = state.serviceAnswers[item.id];
+          state.serviceAnswers[item.id] = (prev && typeof prev === 'object')
+            ? { failed: !!prev.failed, note: prev.note || '', photos: Array.isArray(prev.photos) ? prev.photos : [] }
+            : { failed: false, note: '', photos: [] };
           listEl.appendChild(createChecklistRow(item, 'service', !!item.needsPhoto));
         });
       });
@@ -3062,6 +3068,21 @@
           photoInput.value = '';
           renderPhotoPreviews(store[item.id].photos, previewEl);
         });
+      }
+
+      // Hydrate restored draft state (failed / note / photos) into DOM
+      const curAns = store[item.id] || { failed: false, note: '', photos: [] };
+      if (curAns.failed) {
+        passBtn.className = 'pass-btn px-3 py-1.5 text-xs font-bold text-stone-500 hover:bg-stone-100';
+        failBtn.className = 'fail-btn px-3 py-1.5 text-xs font-bold bg-red-600 text-white';
+        defectBox.classList.remove('hidden');
+        row.classList.add('bg-red-50/30');
+      }
+      if (curAns.note) {
+        noteInput.value = curAns.note;
+      }
+      if (allowPhoto && Array.isArray(curAns.photos) && curAns.photos.length > 0) {
+        renderPhotoPreviews(store[item.id].photos, row.querySelector('.photo-preview'));
       }
 
       return row;
