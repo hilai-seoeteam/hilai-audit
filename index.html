@@ -104,6 +104,22 @@
   <!-- Main Content -->
   <main class="max-w-4xl mx-auto px-3 sm:px-5 pt-4 space-y-4">
 
+    <!-- Cloud Draft Bar (PC & Mobile) -->
+    <div class="bg-amber-50/90 border border-amber-200 rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-200/80 text-amber-900 shrink-0">雲端暫存</span>
+        <span id="draftStatusText" class="text-xs text-amber-900 font-medium">暫存檔僅保留七天，請注意時限！</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0 ml-auto">
+        <button type="button" id="checkDraftBtn" class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 hover:bg-amber-100 text-xs font-semibold transition">
+          讀取草稿
+        </button>
+        <button type="button" id="saveDraftBtn" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shadow-sm transition">
+          暫存草稿
+        </button>
+      </div>
+    </div>
+
     <!-- TAB 1: 基本資料 -->
     <section id="tab-basic" class="tab-panel space-y-4">
       <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 sm:p-5 space-y-4">
@@ -498,6 +514,27 @@
       <div class="pt-2 flex justify-end gap-2">
         <button type="button" id="cancelDupConfirmBtn" class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-semibold">取消送出</button>
         <button type="button" id="proceedDupConfirmBtn" class="px-4 py-2 rounded-xl theme-burgundy text-white text-sm font-semibold">仍要送出</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cloud Draft Load Confirmation Modal -->
+  <div id="draftConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-amber-800">偵測到雲端暫存草稿</h3>
+        <button type="button" id="closeDraftModalBtn" class="text-stone-400 hover:text-stone-600 text-lg font-bold px-2">✕</button>
+      </div>
+      <div id="draftModalBody" class="text-sm text-stone-700 space-y-2"></div>
+      <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 font-medium">
+        ※ 暫存檔僅保留七天，請注意時限！正式送出報告後將自動移除。
+      </p>
+      <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
+        <button type="button" id="discardDraftBtn" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold">捨棄草稿</button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" id="ignoreDraftBtn" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-semibold">稍後再說</button>
+          <button type="button" id="loadDraftBtn" class="px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-sm font-semibold">載入草稿</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2152,6 +2189,9 @@
       serviceOtherPhotos: [], // [{ dataUrl, note }]
       isSubmitting: false,
       submitHistory: {}, // key -> { count, lastFileName, lastFileUrl }
+      isDraftBusy: false,
+      lastCheckedDraftKey: '',
+      pendingDraftQuery: null,
       settings: { formVersion: '20260901版', passThreshold: 70, warnThreshold: 60 },
       focusItems: {
         cleaning: [
@@ -2381,6 +2421,10 @@
         });
       }
       document.getElementById('submitAuditBtn').addEventListener('click', handleSubmit);
+      const saveDraftBtn = document.getElementById('saveDraftBtn');
+      if (saveDraftBtn) saveDraftBtn.addEventListener('click', saveDraftToCloud);
+      const checkDraftBtn = document.getElementById('checkDraftBtn');
+      if (checkDraftBtn) checkDraftBtn.addEventListener('click', () => checkCloudDraft(true));
     }
 
     function renderCleaningOtherPhotos() {
@@ -2836,6 +2880,7 @@
       syncRestroomByStore();
       updateRecipientsPreview();
       syncPhoneCheckFromSheet();
+      checkCloudDraft(false);
     }
 
     function renderFocusItems() {
@@ -3494,6 +3539,9 @@
           lastFileName: data.fileName || '',
           lastFileUrl: data.fileUrl || ''
         };
+        state.lastCheckedDraftKey = '';
+        const dst = document.getElementById('draftStatusText');
+        if (dst) dst.textContent = '暫存檔僅保留七天，請注意時限！';
         showModal('上傳與 PDF 歸檔成功', `
           <p class="text-emerald-700 font-semibold">已成功轉存 PDF 至 SEOE Team！</p>
           <div class="text-xs space-y-1.5 pt-1">
@@ -3561,6 +3609,303 @@
       if (!m) return;
       m.classList.add('hidden');
       m.classList.remove('flex');
+    }
+
+    function isHqVerifiedIfNeeded() {
+      if (state.auditMode !== '總部稽核') return true;
+      const inspEl = document.getElementById('inspector');
+      return !!(inspEl && inspEl.readOnly && inspEl.value.trim());
+    }
+
+    function updatePestButtonUI() {
+      const btn = document.getElementById('pestToggleBtn');
+      if (!btn) return;
+      if (state.pestFailed) {
+        btn.textContent = '不合格 (-5分)';
+        btn.className = 'px-3.5 py-2 rounded-lg text-xs font-bold border transition bg-red-600 text-white border-red-700';
+      } else {
+        btn.textContent = '合格 (未發現)';
+        btn.className = 'px-3.5 py-2 rounded-lg text-xs font-bold border transition bg-emerald-50 text-emerald-700 border-emerald-300';
+      }
+    }
+
+    function collectDraftPayload() {
+      const brand = document.getElementById('brandSelect').value;
+      const store = document.getElementById('storeSelect').value;
+      const inspectionDate = document.getElementById('inspectionDate').value;
+      const cleanFocusAnswers = (state.focusItems.cleaning || []).map((_, idx) => ({
+        answer: (document.getElementById(`cleanFocusAns_${idx}`) || {}).value || '是',
+        note: (document.getElementById(`cleanFocusNote_${idx}`) || {}).value || ''
+      }));
+      const serviceFocusAnswers = (state.focusItems.service || []).map((_, idx) => ({
+        answer: (document.getElementById(`serviceFocusAns_${idx}`) || {}).value || '是',
+        note: (document.getElementById(`serviceFocusNote_${idx}`) || {}).value || ''
+      }));
+      const cleanDefectCount = Object.values(state.cleaningAnswers).filter(a => a && a.failed).length;
+      const serviceDefectCount = Object.values(state.serviceAnswers).filter(a => a && a.failed).length;
+      let photoCount = (state.cleaningOtherPhotos || []).length + (state.serviceOtherPhotos || []).length;
+      Object.values(state.cleaningAnswers).forEach(a => { if (a && a.failed && a.photos) photoCount += a.photos.length; });
+      Object.values(state.serviceAnswers).forEach(a => { if (a && a.failed && a.photos) photoCount += a.photos.length; });
+
+      return {
+        auditMode: state.auditMode,
+        brand,
+        store,
+        inspectionDate,
+        phoneCheckDate: document.getElementById('phoneCheckDate').value.trim(),
+        inspector: document.getElementById('inspector').value.trim(),
+        dutyManager: document.getElementById('dutyManager').value.trim(),
+        topManager: document.getElementById('topManager').value.trim(),
+        pestFailed: !!state.pestFailed,
+        cleaningAnswers: state.cleaningAnswers,
+        serviceAnswers: state.serviceAnswers,
+        cleaningOtherPhotos: state.cleaningOtherPhotos,
+        serviceOtherPhotos: state.serviceOtherPhotos,
+        cleanNotes: [1, 2, 3, 4].map(n => (document.getElementById(`cleanNote${n}`) || {}).value || ''),
+        svcNotes: [1, 2, 3, 4].map(n => (document.getElementById(`svcNote${n}`) || {}).value || ''),
+        cleanFocusAnswers,
+        serviceFocusAnswers,
+        operations: {
+          revenue: document.getElementById('svcRevenue').value.trim(),
+          staffActual: document.getElementById('svcStaffingActual').value.trim(),
+          staffScheduled: document.getElementById('svcStaffingScheduled').value.trim(),
+          manpowerStatus: document.getElementById('svcManpower').value.trim(),
+          customerTraffic: document.getElementById('svcTraffic').value.trim()
+        },
+        signerName: document.getElementById('signerNameInput').value.trim(),
+        signerManuallyEdited: !!state.signerManuallyEdited,
+        cleaningDefectCount: cleanDefectCount,
+        serviceDefectCount: serviceDefectCount,
+        photoCount
+      };
+    }
+
+    function applyDraftPayload(draft) {
+      if (!draft) return;
+      if (draft.brand) {
+        document.getElementById('brandSelect').value = draft.brand;
+        document.getElementById('brandSelect').dispatchEvent(new Event('change'));
+      }
+      if (draft.store) {
+        document.getElementById('storeSelect').value = draft.store;
+      }
+      if (draft.inspectionDate) {
+        document.getElementById('inspectionDate').value = draft.inspectionDate;
+      }
+      document.getElementById('phoneCheckDate').value = draft.phoneCheckDate || '';
+      if (!document.getElementById('inspector').readOnly) {
+        document.getElementById('inspector').value = draft.inspector || '';
+      }
+      document.getElementById('dutyManager').value = draft.dutyManager || '';
+      document.getElementById('topManager').value = draft.topManager || '';
+
+      state.pestFailed = !!draft.pestFailed;
+      updatePestButtonUI();
+
+      state.cleaningAnswers = draft.cleaningAnswers && typeof draft.cleaningAnswers === 'object' ? draft.cleaningAnswers : {};
+      state.serviceAnswers = draft.serviceAnswers && typeof draft.serviceAnswers === 'object' ? draft.serviceAnswers : {};
+      state.cleaningOtherPhotos = Array.isArray(draft.cleaningOtherPhotos) ? draft.cleaningOtherPhotos : [];
+      state.serviceOtherPhotos = Array.isArray(draft.serviceOtherPhotos) ? draft.serviceOtherPhotos : [];
+
+      (draft.cleanNotes || []).forEach((v, idx) => {
+        const el = document.getElementById(`cleanNote${idx + 1}`);
+        if (el) el.value = v || '';
+      });
+      (draft.svcNotes || []).forEach((v, idx) => {
+        const el = document.getElementById(`svcNote${idx + 1}`);
+        if (el) el.value = v || '';
+      });
+      (draft.cleanFocusAnswers || []).forEach((f, idx) => {
+        const ans = document.getElementById(`cleanFocusAns_${idx}`);
+        const note = document.getElementById(`cleanFocusNote_${idx}`);
+        if (ans && f && f.answer) ans.value = f.answer;
+        if (note && f) note.value = f.note || '';
+      });
+      (draft.serviceFocusAnswers || []).forEach((f, idx) => {
+        const ans = document.getElementById(`serviceFocusAns_${idx}`);
+        const note = document.getElementById(`serviceFocusNote_${idx}`);
+        if (ans && f && f.answer) ans.value = f.answer;
+        if (note && f) note.value = f.note || '';
+      });
+
+      const ops = draft.operations || {};
+      document.getElementById('svcRevenue').value = ops.revenue || '';
+      document.getElementById('svcStaffingActual').value = ops.staffActual || '';
+      document.getElementById('svcStaffingScheduled').value = ops.staffScheduled || '';
+      document.getElementById('svcManpower').value = ops.manpowerStatus || '';
+      document.getElementById('svcTraffic').value = ops.customerTraffic || '';
+
+      if (draft.signerName) {
+        document.getElementById('signerNameInput').value = draft.signerName;
+        state.signerManuallyEdited = !!draft.signerManuallyEdited;
+      }
+
+      state.lastCheckedDraftKey = `${state.auditMode}|${draft.brand || ''}|${draft.store || ''}|${draft.inspectionDate || ''}`;
+      renderCleaningSections();
+      renderServiceSections();
+      renderCleaningOtherPhotos();
+      renderServiceOtherPhotos();
+      recalculateAll();
+      updateHeaderMeta();
+
+      const dst = document.getElementById('draftStatusText');
+      if (dst) dst.textContent = `已載入雲端草稿（${draft.savedAt || ''}）｜暫存檔僅保留七天，請注意時限！`;
+    }
+
+    async function saveDraftToCloud() {
+      if (state.isDraftBusy) return;
+      const brand = document.getElementById('brandSelect').value;
+      const store = document.getElementById('storeSelect').value;
+      const inspectionDate = document.getElementById('inspectionDate').value;
+      if (!brand || !store) {
+        showModal('無法暫存草稿', '<p>請先於「基本資料」選擇<b>品牌</b>與<b>分店</b>後再暫存草稿。</p>');
+        return;
+      }
+      if (state.auditMode === '總部稽核' && !isHqVerifiedIfNeeded()) {
+        showModal('請先驗證身分', '<p>「總部稽核」模式請先完成密碼驗證後再使用暫存功能。</p>');
+        return;
+      }
+
+      const btn = document.getElementById('saveDraftBtn');
+      const dst = document.getElementById('draftStatusText');
+      state.isDraftBusy = true;
+      if (btn) { btn.disabled = true; btn.textContent = '暫存中...'; }
+
+      const gasUrl = 'https://script.google.com/macros/s/AKfycbyAiiRdA65H9MPGRhKyQmwTFzyCXQUsDM4GDWIfDSg5rH3v7tT2zsrgHUmR1Szx_MkutA/exec';
+      try {
+        const draftPayload = collectDraftPayload();
+        const res = await fetch(gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'saveDraft', draft: draftPayload })
+        });
+        const data = await res.json();
+        if (data && data.status === 'success') {
+          state.lastCheckedDraftKey = `${state.auditMode}|${brand}|${store}|${inspectionDate}`;
+          if (dst) dst.textContent = `已暫存於雲端（${data.savedAt || ''}）｜暫存檔僅保留七天，請注意時限！`;
+          showModal('暫存草稿成功', `
+            <p class="text-emerald-700 font-semibold">已將目前填寫進度與照片暫存至雲端！</p>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs space-y-1">
+              <div><b>評鑑方式／分店：</b>${state.auditMode}｜${brand} ${store}</div>
+              <div><b>檢視日期：</b>${inspectionDate}</div>
+              <div><b>暫存時間：</b>${data.savedAt || ''}</div>
+              <div class="text-amber-900 font-semibold pt-1">※ 暫存檔僅保留七天，請注意時限！正式送出報告後將自動移除。</div>
+            </div>
+          `);
+        } else {
+          showModal('暫存失敗', `<p class="text-red-600">${(data && data.message) || '無法儲存草稿'}</p>`);
+        }
+      } catch (err) {
+        showModal('暫存失敗', `<p class="text-red-600">無法連線至雲端：${err.message}</p>`);
+      } finally {
+        state.isDraftBusy = false;
+        if (btn) { btn.disabled = false; btn.textContent = '暫存草稿'; }
+      }
+    }
+
+    async function checkCloudDraft(forceManual) {
+      const brand = document.getElementById('brandSelect').value;
+      const store = document.getElementById('storeSelect').value;
+      const inspectionDate = document.getElementById('inspectionDate').value;
+      if (!brand || !store || !inspectionDate) {
+        if (forceManual) showModal('請先選擇分店', '<p>請先選擇<b>品牌</b>、<b>分店</b>與<b>現場檢視日期</b>，再讀取對應的雲端草稿。</p>');
+        return;
+      }
+      if (!isHqVerifiedIfNeeded()) {
+        if (forceManual) showModal('請先驗證身分', '<p>「總部稽核」模式請先完成密碼驗證後再讀取草稿。</p>');
+        return;
+      }
+
+      const key = `${state.auditMode}|${brand}|${store}|${inspectionDate}`;
+      if (!forceManual && state.lastCheckedDraftKey === key) return;
+      state.lastCheckedDraftKey = key;
+
+      const checkBtn = document.getElementById('checkDraftBtn');
+      if (forceManual && checkBtn) { checkBtn.disabled = true; checkBtn.textContent = '檢查中...'; }
+
+      const gasUrl = 'https://script.google.com/macros/s/AKfycbyAiiRdA65H9MPGRhKyQmwTFzyCXQUsDM4GDWIfDSg5rH3v7tT2zsrgHUmR1Szx_MkutA/exec';
+      try {
+        const res = await fetch(`${gasUrl}?action=checkDraft&auditMode=${encodeURIComponent(state.auditMode)}&brand=${encodeURIComponent(brand)}&store=${encodeURIComponent(store)}&inspectionDate=${encodeURIComponent(inspectionDate)}`);
+        const data = await res.json();
+        if (data && data.status === 'ok' && data.exists && data.summary) {
+          openDraftConfirmModal({ auditMode: state.auditMode, brand, store, inspectionDate, summary: data.summary });
+        } else if (forceManual) {
+          showModal('查無暫存草稿', `<p class="text-stone-600">雲端目前沒有「${state.auditMode}｜${brand} ${store}（${inspectionDate}）」的暫存草稿。</p>`);
+        }
+      } catch (err) {
+        if (forceManual) showModal('讀取失敗', `<p class="text-red-600">無法檢查雲端草稿：${err.message}</p>`);
+      } finally {
+        if (forceManual && checkBtn) { checkBtn.disabled = false; checkBtn.textContent = '讀取草稿'; }
+      }
+    }
+
+    function openDraftConfirmModal(info) {
+      const m = document.getElementById('draftConfirmModal');
+      const body = document.getElementById('draftModalBody');
+      if (!m || !body) return;
+      state.pendingDraftQuery = info;
+      const s = info.summary || {};
+      body.innerHTML = `
+        <p class="text-stone-700">系統偵測到您先前暫存的稽核資料，是否立即載入至目前畫面？</p>
+        <div class="p-3 rounded-xl bg-stone-50 border border-stone-200 text-xs space-y-1">
+          <div><b>評鑑方式／分店：</b>${info.auditMode}｜${info.brand} ${info.store}</div>
+          <div><b>檢視日期：</b>${info.inspectionDate}</div>
+          <div><b>暫存時間：</b>${s.savedAt || '-'}</div>
+          ${s.inspector ? `<div><b>檢視者：</b>${s.inspector}</div>` : ''}
+          <div><b>已填內容：</b>清潔缺失 ${s.cleaningDefectCount || 0} 項 ／ 服務缺失 ${s.serviceDefectCount || 0} 項 ／ 照片共 ${s.photoCount || 0} 張</div>
+        </div>
+      `;
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+
+      const closeFn = () => {
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      };
+      document.getElementById('closeDraftModalBtn').onclick = closeFn;
+      document.getElementById('ignoreDraftBtn').onclick = closeFn;
+
+      document.getElementById('discardDraftBtn').onclick = async () => {
+        const dBtn = document.getElementById('discardDraftBtn');
+        dBtn.disabled = true; dBtn.textContent = '刪除中...';
+        const gasUrl = 'https://script.google.com/macros/s/AKfycbyAiiRdA65H9MPGRhKyQmwTFzyCXQUsDM4GDWIfDSg5rH3v7tT2zsrgHUmR1Szx_MkutA/exec';
+        try {
+          await fetch(`${gasUrl}?action=deleteDraft&auditMode=${encodeURIComponent(info.auditMode)}&brand=${encodeURIComponent(info.brand)}&store=${encodeURIComponent(info.store)}&inspectionDate=${encodeURIComponent(info.inspectionDate)}`);
+          const dst = document.getElementById('draftStatusText');
+          if (dst) dst.textContent = '已捨棄雲端草稿｜暫存檔僅保留七天，請注意時限！';
+        } catch (e) {}
+        dBtn.disabled = false; dBtn.textContent = '捨棄草稿';
+        closeFn();
+      };
+
+      document.getElementById('loadDraftBtn').onclick = async () => {
+        const lBtn = document.getElementById('loadDraftBtn');
+        lBtn.disabled = true; lBtn.textContent = '載入中...';
+        const gasUrl = 'https://script.google.com/macros/s/AKfycbyAiiRdA65H9MPGRhKyQmwTFzyCXQUsDM4GDWIfDSg5rH3v7tT2zsrgHUmR1Szx_MkutA/exec';
+        try {
+          const res = await fetch(`${gasUrl}?action=loadDraft&auditMode=${encodeURIComponent(info.auditMode)}&brand=${encodeURIComponent(info.brand)}&store=${encodeURIComponent(info.store)}&inspectionDate=${encodeURIComponent(info.inspectionDate)}`);
+          const data = await res.json();
+          if (data && data.status === 'ok' && data.found && data.draft) {
+            applyDraftPayload(data.draft);
+            closeFn();
+            showModal('草稿載入完成', `
+              <p class="text-emerald-700 font-semibold">已完整還原暫存的表單資料與照片！</p>
+              <p class="text-xs text-stone-600">您可以繼續編輯各分頁，或直接前往「總表與簽認」核對並簽名送出。</p>
+              <div class="pt-2">
+                <button type="button" onclick="hideModal(); switchTab('summary');" class="w-full py-2.5 px-4 rounded-xl theme-burgundy text-white text-xs font-bold">直接前往總表與簽認 →</button>
+              </div>
+            `);
+          } else {
+            closeFn();
+            showModal('載入失敗', '<p class="text-red-600">找不到該筆暫存草稿（可能已逾期或被移除）。</p>');
+          }
+        } catch (err) {
+          closeFn();
+          showModal('載入失敗', `<p class="text-red-600">無法載入草稿：${err.message}</p>`);
+        } finally {
+          lBtn.disabled = false; lBtn.textContent = '載入草稿';
+        }
+      };
     }
 
     function confirmDuplicateSubmit(title, html) {
