@@ -42,6 +42,20 @@
         padding-bottom: calc(6rem + env(safe-area-inset-bottom));
       }
     }
+    body {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    input, textarea, select, [contenteditable="true"] {
+      -webkit-user-select: text !important;
+      -moz-user-select: text !important;
+      -ms-user-select: text !important;
+      user-select: text !important;
+      -webkit-touch-callout: default !important;
+    }
   </style>
 </head>
 <body class="min-h-screen pb-24">
@@ -54,6 +68,17 @@
         b.textContent = '執行錯誤：' + (e.message || '未知語法錯誤') + ' (line ' + (e.lineno || '?') + ')';
       }
     });
+    (function() {
+      var isEditable = function(target) {
+        var el = (target && target.nodeType === 1) ? target : (target && target.parentElement);
+        return !!(el && el.closest('input, textarea, select, [contenteditable="true"]'));
+      };
+      ['selectstart', 'copy', 'contextmenu'].forEach(function(evt) {
+        document.addEventListener(evt, function(e) {
+          if (!isEditable(e.target)) e.preventDefault();
+        });
+      });
+    })();
   </script>
 
   <!-- Top Sticky Header -->
