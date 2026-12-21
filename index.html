@@ -3543,7 +3543,7 @@
             <div><b>檢視日期：</b>${inspectionDate}</div>
             ${prevSessionSubmit.lastFileName ? `<div><b>前次檔名：</b>${prevSessionSubmit.lastFileName}</div>` : ''}
           </div>
-          <p class="text-xs text-stone-600">請確認是否真的需要再次送出並產生新的 PDF？</p>
+          <p class="text-xs text-stone-600">若繼續送出，系統將自動移除舊版 PDF 與照片，僅保留本次最新一版。</p>
         `);
         if (!proceed) return;
         userConfirmedDup = true;
@@ -3562,7 +3562,7 @@
             const proceedMonth = await confirmDuplicateSubmit('本月已有送出紀錄提醒', `
               <p class="text-amber-800 font-semibold">系統偵測到「${state.auditMode}｜${brand} ${store}」在 ${dupData.monthLabel || '本月'} 已有送出紀錄：</p>
               <ul class="list-disc pl-5 text-xs space-y-1 max-h-32 overflow-y-auto bg-amber-50 border border-amber-200 rounded-xl p-2.5">${filesHtml}</ul>
-              <p class="text-xs text-stone-600">為避免重複建立報告，請確認是否仍要送出本次檢視？</p>
+              <p class="text-xs text-stone-600">若繼續送出，系統將自動移除本月舊版 PDF 與照片，僅保留本次最新一版。</p>
             `);
             if (!proceedMonth) return;
           }
