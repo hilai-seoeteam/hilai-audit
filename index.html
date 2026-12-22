@@ -223,6 +223,21 @@
               請先選擇品牌與分店，系統將依檢視模式自動帶入對應通知信箱
             </div>
           </div>
+          <div class="sm:col-span-2 pt-2 border-t border-stone-100">
+            <label class="block text-xs font-semibold text-stone-700 mb-1">餐廳大門 <span class="text-red-600">*</span></label>
+            <p class="text-[11px] text-stone-500 mb-2">請拍攝餐廳大門，須清楚可辨別餐廳別。</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="storefrontPhotoInput" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#6B1D2F] text-white text-xs font-semibold cursor-pointer hover:opacity-95 transition shadow-sm">
+                <span>拍攝 / 上傳餐廳大門照片</span>
+              </label>
+              <input type="file" id="storefrontPhotoInput" accept="image/*" class="hidden" />
+              <span id="storefrontPhotoStatus" class="text-[11px] text-stone-400">尚未上傳（必填）</span>
+            </div>
+            <div id="storefrontPhotoPreviewWrap" class="hidden mt-2.5 inline-flex flex-col items-start gap-1.5 p-2 rounded-xl border border-stone-200 bg-stone-50">
+              <img id="storefrontPhotoPreviewImg" src="" alt="餐廳大門照片" class="max-h-44 rounded-lg border border-stone-200 object-contain cursor-zoom-in bg-white" />
+              <button type="button" id="removeStorefrontPhotoBtn" class="text-[11px] text-red-600 hover:underline font-semibold">移除並重拍</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -533,16 +548,22 @@
   </div>
 
   <!-- Duplicate Submission Confirmation Modal -->
-  <div id="duplicateConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 id="dupConfirmTitle" class="text-base font-bold text-amber-700">重複送出提醒</h3>
+  <div id="duplicateConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3 border-2 border-red-500">
+      <div class="flex items-center justify-between border-b border-red-100 pb-2.5">
+        <h3 id="dupConfirmTitle" class="text-base font-bold text-red-700 flex items-center gap-1.5">⚠️ 已有相同報告警告</h3>
         <button type="button" id="closeDupConfirmBtn" class="text-stone-400 hover:text-stone-600 text-lg font-bold px-2">✕</button>
       </div>
       <div id="dupConfirmBody" class="text-sm text-stone-700 space-y-2"></div>
+      <div class="pt-1 space-y-1.5">
+        <label for="dupConfirmStoreInput" class="block text-xs font-bold text-red-800">
+          為避免誤蓋他店資料，請手動輸入分店名稱「<span id="dupConfirmExpectedStore" class="underline text-red-700"></span>」以解鎖送出：
+        </label>
+        <input type="text" id="dupConfirmStoreInput" autocomplete="off" placeholder="請手動輸入該店完整店名" class="w-full rounded-xl border-2 border-red-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500" />
+      </div>
       <div class="pt-2 flex justify-end gap-2">
         <button type="button" id="cancelDupConfirmBtn" class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-semibold">取消送出</button>
-        <button type="button" id="proceedDupConfirmBtn" class="px-4 py-2 rounded-xl theme-burgundy text-white text-sm font-semibold">仍要送出</button>
+        <button type="button" id="proceedDupConfirmBtn" disabled class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 disabled:bg-stone-300 disabled:text-stone-500 disabled:cursor-not-allowed text-white text-sm font-semibold transition">確認覆蓋並送出</button>
       </div>
     </div>
   </div>
@@ -2215,6 +2236,7 @@
       storeConfigs: [],
       phoneCheckCache: {},
       currentPhoneCallLogs: [],
+      storefrontPhoto: '', // base64 dataUrl (必填：餐廳大門)
       cleaningOtherPhotos: [], // [{ dataUrl, note }]
       serviceOtherPhotos: [], // [{ dataUrl, note }]
       isSubmitting: false,
@@ -2519,6 +2541,64 @@
       });
     }
 
+    function renderStorefrontPhoto() {
+      const wrap = document.getElementById('storefrontPhotoPreviewWrap');
+      const img = document.getElementById('storefrontPhotoPreviewImg');
+      const status = document.getElementById('storefrontPhotoStatus');
+      if (!wrap || !img || !status) return;
+      if (state.storefrontPhoto) {
+        img.src = state.storefrontPhoto;
+        wrap.classList.remove('hidden');
+        status.textContent = '✓ 已上傳餐廳大門照片（點圖可放大檢視）';
+        status.className = 'text-[11px] text-emerald-700 font-semibold';
+      } else {
+        img.src = '';
+        wrap.classList.add('hidden');
+        status.textContent = '尚未上傳（必填）';
+        status.className = 'text-[11px] text-stone-400';
+      }
+    }
+
+    (function bindStorefrontPhotoEvents() {
+      const input = document.getElementById('storefrontPhotoInput');
+      const removeBtn = document.getElementById('removeStorefrontPhotoBtn');
+      const previewImg = document.getElementById('storefrontPhotoPreviewImg');
+      if (input) {
+        input.addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const status = document.getElementById('storefrontPhotoStatus');
+          if (status) {
+            status.textContent = '照片處理中...';
+            status.className = 'text-[11px] text-amber-700 font-semibold';
+          }
+          try {
+            const compressed = await compressImage(file, 1280, 0.78);
+            state.storefrontPhoto = compressed;
+            renderStorefrontPhoto();
+          } catch (err) {
+            showModal('照片讀取失敗', '<p class="text-red-600">無法讀取所選照片，請重新拍攝或選擇其他圖片。</p>');
+            renderStorefrontPhoto();
+          } finally {
+            input.value = '';
+          }
+        });
+      }
+      if (removeBtn) {
+        removeBtn.addEventListener('click', () => {
+          state.storefrontPhoto = '';
+          renderStorefrontPhoto();
+        });
+      }
+      if (previewImg) {
+        previewImg.addEventListener('click', () => {
+          if (state.storefrontPhoto) {
+            openPhotoLightbox(state.storefrontPhoto, '餐廳大門照片', '請確認可清楚辨別餐廳別');
+          }
+        });
+      }
+    })();
+
     function validateBasicInfo() {
       const missing = [];
       if (!document.getElementById('brandSelect').value) missing.push('品牌');
@@ -2528,6 +2608,7 @@
       if (!document.getElementById('inspector').value.trim()) missing.push('檢視者');
       if (!document.getElementById('dutyManager').value.trim()) missing.push('值班主管');
       if (!document.getElementById('topManager').value.trim()) missing.push('最高主管');
+      if (!state.storefrontPhoto) missing.push('餐廳大門照片');
 
 
       if (missing.length > 0) {
@@ -3454,6 +3535,12 @@
         return;
       }
 
+      if (!state.storefrontPhoto) {
+        showModal('請先上傳餐廳大門照片', '<p>「基本資料」中的<b>餐廳大門</b>為必填照片，請拍攝可清楚辨別餐廳別的大門照片後再送出。</p>');
+        switchTab('basic');
+        return;
+      }
+
       if (!state.hasSigned) {
         showModal('請先簽認', '<p>請店主管於簽名區手寫簽名後再送出。</p>');
         return;
@@ -3469,7 +3556,8 @@
           inspector,
           dutyManager: document.getElementById('dutyManager').value.trim(),
           topManager: document.getElementById('topManager').value.trim(),
-          recipients: computeRecipients(getCurrentStoreConfig()).list.join(', ')
+          recipients: computeRecipients(getCurrentStoreConfig()).list.join(', '),
+          storefrontPhoto: state.storefrontPhoto || ''
         },
         scores: {
           cleaningTotal: calc.cleaningTotal,
@@ -3541,15 +3629,17 @@
       let userConfirmedDup = false;
 
       if (prevSessionSubmit && prevSessionSubmit.count >= 1) {
-        const proceed = await confirmDuplicateSubmit('重複送出提醒', `
-          <p class="text-amber-800 font-semibold">這份報告剛才已經成功送出過 ${prevSessionSubmit.count} 次了！</p>
-          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs space-y-1">
-            <div><b>評鑑方式／分店：</b>${state.auditMode}｜${brand} ${store}</div>
-            <div><b>檢視日期：</b>${inspectionDate}</div>
-            ${prevSessionSubmit.lastFileName ? `<div><b>前次檔名：</b>${prevSessionSubmit.lastFileName}</div>` : ''}
+        const proceed = await confirmDuplicateSubmit('⚠️ 重複送出警告', `
+          <p class="text-red-700 font-bold text-xs">這份報告剛才已經成功送出過 ${prevSessionSubmit.count} 次，請再次確認品牌與分店是否正確！</p>
+          <div class="p-3 rounded-xl bg-red-50 border border-red-300 text-xs space-y-1.5 text-stone-800">
+            <div><b>評鑑方式：</b>${state.auditMode}</div>
+            <div><b>品牌：</b><span class="font-bold text-red-800">${brand}</span></div>
+            <div><b>分店：</b><span class="font-bold text-red-800">${store}</span></div>
+            <div><b>舊報告日期：</b>${inspectionDate}</div>
+            ${prevSessionSubmit.lastFileName ? `<div class="break-all"><b>舊報告檔名：</b>${prevSessionSubmit.lastFileName}</div>` : ''}
           </div>
-          <p class="text-xs text-stone-600">若繼續送出，系統將自動移除舊版 PDF 與照片，僅保留本次最新一版。</p>
-        `);
+          <p class="text-xs text-stone-600">若確認覆蓋送出，舊版 PDF 與照片將加上時間戳記並自動移入「<b>_歷史版本備份</b>」資料夾（保留 3 個月後自動清除），主資料夾僅保留本次最新一版。</p>
+        `, store);
         if (!proceed) return;
         userConfirmedDup = true;
       }
@@ -3563,12 +3653,24 @@
           if (dupData && dupData.status === 'ok' && dupData.exists && Array.isArray(dupData.files) && dupData.files.length > 0) {
             btn.disabled = false;
             btn.innerHTML = '<span>完成簽認 / 轉存 PDF 至 SEOE Team</span>';
-            const filesHtml = dupData.files.map(f => `<li><a href="${f.url}" target="_blank" class="text-[#6B1D2F] underline font-medium">${f.name} ↗</a></li>`).join('');
-            const proceedMonth = await confirmDuplicateSubmit('本月已有送出紀錄提醒', `
-              <p class="text-amber-800 font-semibold">系統偵測到「${state.auditMode}｜${brand} ${store}」在 ${dupData.monthLabel || '本月'} 已有送出紀錄：</p>
-              <ul class="list-disc pl-5 text-xs space-y-1 max-h-32 overflow-y-auto bg-amber-50 border border-amber-200 rounded-xl p-2.5">${filesHtml}</ul>
-              <p class="text-xs text-stone-600">若繼續送出，系統將自動移除本月舊版 PDF 與照片，僅保留本次最新一版。</p>
-            `);
+            const filesHtml = dupData.files.map(f => {
+              const rawYmd = String(f.name || '').slice(0, 8);
+              const fDate = f.date || (/^\d{8}$/.test(rawYmd) ? `${rawYmd.slice(0, 4)}-${rawYmd.slice(4, 6)}-${rawYmd.slice(6, 8)}` : '-');
+              return `<div class="pt-1 border-t border-red-200 first:border-t-0 first:pt-0 space-y-0.5">
+                <div><b>舊報告日期：</b>${fDate}</div>
+                <div class="break-all"><b>舊報告檔名：</b><a href="${f.url}" target="_blank" class="text-red-700 underline font-semibold">${f.name} ↗</a></div>
+              </div>`;
+            }).join('');
+            const proceedMonth = await confirmDuplicateSubmit('⚠️ 本月已有相同報告警告', `
+              <p class="text-red-700 font-bold text-xs">系統偵測到 ${dupData.monthLabel || '本月'} 已有同評鑑方式與分店的既有報告，請核對以下資訊避免誤蓋他店資料：</p>
+              <div class="p-3 rounded-xl bg-red-50 border border-red-300 text-xs space-y-1.5 text-stone-800 max-h-44 overflow-y-auto">
+                <div><b>評鑑方式：</b>${state.auditMode}</div>
+                <div><b>品牌：</b><span class="font-bold text-red-800">${brand}</span></div>
+                <div><b>分店：</b><span class="font-bold text-red-800">${store}</span></div>
+                ${filesHtml}
+              </div>
+              <p class="text-xs text-stone-600">若確認覆蓋送出，舊版 PDF 與照片將加上時間戳記並自動移入「<b>_歷史版本備份</b>」資料夾（保留 3 個月後自動清除），主資料夾僅保留本次最新一版。</p>
+            `, store);
             if (!proceedMonth) return;
           }
         } catch (dupErr) {
@@ -3737,7 +3839,7 @@
       }));
       const cleanDefectCount = Object.values(state.cleaningAnswers).filter(a => a && a.failed).length;
       const serviceDefectCount = Object.values(state.serviceAnswers).filter(a => a && a.failed).length;
-      let photoCount = (state.cleaningOtherPhotos || []).length + (state.serviceOtherPhotos || []).length;
+      let photoCount = (state.storefrontPhoto ? 1 : 0) + (state.cleaningOtherPhotos || []).length + (state.serviceOtherPhotos || []).length;
       Object.values(state.cleaningAnswers).forEach(a => { if (a && a.failed && a.photos) photoCount += a.photos.length; });
       Object.values(state.serviceAnswers).forEach(a => { if (a && a.failed && a.photos) photoCount += a.photos.length; });
 
@@ -3753,6 +3855,7 @@
         pestFailed: !!state.pestFailed,
         cleaningAnswers: state.cleaningAnswers,
         serviceAnswers: state.serviceAnswers,
+        storefrontPhoto: state.storefrontPhoto || '',
         cleaningOtherPhotos: state.cleaningOtherPhotos,
         serviceOtherPhotos: state.serviceOtherPhotos,
         cleanNotes: [1, 2, 3, 4].map(n => (document.getElementById(`cleanNote${n}`) || {}).value || ''),
@@ -3798,6 +3901,8 @@
 
       state.cleaningAnswers = draft.cleaningAnswers && typeof draft.cleaningAnswers === 'object' ? draft.cleaningAnswers : {};
       state.serviceAnswers = draft.serviceAnswers && typeof draft.serviceAnswers === 'object' ? draft.serviceAnswers : {};
+      state.storefrontPhoto = typeof draft.storefrontPhoto === 'string' ? draft.storefrontPhoto : '';
+      renderStorefrontPhoto();
       state.cleaningOtherPhotos = Array.isArray(draft.cleaningOtherPhotos) ? draft.cleaningOtherPhotos : [];
       state.serviceOtherPhotos = Array.isArray(draft.serviceOtherPhotos) ? draft.serviceOtherPhotos : [];
 
@@ -4002,11 +4107,13 @@
       };
     }
 
-    function confirmDuplicateSubmit(title, html) {
+    function confirmDuplicateSubmit(title, html, expectedStore) {
       return new Promise((resolve) => {
         const m = document.getElementById('duplicateConfirmModal');
         const t = document.getElementById('dupConfirmTitle');
         const b = document.getElementById('dupConfirmBody');
+        const expSpan = document.getElementById('dupConfirmExpectedStore');
+        const inputEl = document.getElementById('dupConfirmStoreInput');
         const btnCancel = document.getElementById('cancelDupConfirmBtn');
         const btnClose = document.getElementById('closeDupConfirmBtn');
         const btnProceed = document.getElementById('proceedDupConfirmBtn');
@@ -4014,23 +4121,43 @@
           resolve(window.confirm(title));
           return;
         }
-        t.textContent = title || '重複送出提醒';
+        const normStore = (v) => String(v || '').replace(/\s+/g, '').toLowerCase().trim();
+        const targetStore = String(expectedStore || '').trim();
+        const targetNorm = normStore(targetStore);
+        t.textContent = title || '⚠️ 已有相同報告警告';
         b.innerHTML = html || '';
+        if (expSpan) expSpan.textContent = targetStore;
+        if (inputEl) {
+          inputEl.value = '';
+          btnProceed.disabled = !!targetNorm;
+        } else {
+          btnProceed.disabled = false;
+        }
+        const onInput = () => {
+          if (!inputEl) return;
+          btnProceed.disabled = !(targetNorm && normStore(inputEl.value) === targetNorm);
+        };
         const cleanup = (ans) => {
           m.classList.add('hidden');
           m.classList.remove('flex');
           btnCancel.removeEventListener('click', onCancel);
           if (btnClose) btnClose.removeEventListener('click', onCancel);
           btnProceed.removeEventListener('click', onProceed);
+          if (inputEl) inputEl.removeEventListener('input', onInput);
           resolve(ans);
         };
         const onCancel = () => cleanup(false);
-        const onProceed = () => cleanup(true);
+        const onProceed = () => {
+          if (btnProceed.disabled) return;
+          cleanup(true);
+        };
         btnCancel.addEventListener('click', onCancel);
         if (btnClose) btnClose.addEventListener('click', onCancel);
         btnProceed.addEventListener('click', onProceed);
+        if (inputEl) inputEl.addEventListener('input', onInput);
         m.classList.remove('hidden');
         m.classList.add('flex');
+        if (inputEl) setTimeout(() => inputEl.focus(), 60);
       });
     }
 
