@@ -3601,8 +3601,18 @@
           return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
         };
         const deadlineDate = addDaysYmd(inspectionDate, 7);
+        const getBimonthlyPeriodLabel = (ymd) => {
+          const parts = String(ymd || '').split('-');
+          const year = parts[0] || String(new Date().getFullYear());
+          const month = parseInt(parts[1], 10) || (new Date().getMonth() + 1);
+          const startM = month % 2 === 1 ? month : month - 1;
+          const endM = startM + 1;
+          const p = n => (n < 10 ? '0' + n : String(n));
+          return `${year}_${p(startM)}-${p(endM)}月`;
+        };
+        const periodLabel = getBimonthlyPeriodLabel(inspectionDate);
         const actionPlanBaseUrl = 'https://script.google.com/macros/s/AKfycbxvgKEn3xPvdXJYwq1HmvAgmFppPQrw3m37lsTjnkjEdTtBrhsQXB05Y3RoPgMN2zqy/exec';
-        const actionPlanUrl = `${actionPlanBaseUrl}?brand=${encodeURIComponent(brand)}&store=${encodeURIComponent(store)}&mode=${encodeURIComponent(state.auditMode)}&date=${encodeURIComponent(inspectionDate)}`;
+        const actionPlanUrl = `${actionPlanBaseUrl}?brand=${encodeURIComponent(brand)}&store=${encodeURIComponent(store)}&period=${encodeURIComponent(periodLabel)}`;
         let actionPlanHtml = '';
         if (state.auditMode === '分店自評') {
           if (totalDefects > 0) {
@@ -3615,7 +3625,7 @@
           } else {
             actionPlanHtml = `
               <div class="mt-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800 text-center">
-                本次全數合格無缺失，免填改善計畫
+                本次無缺失，免填改善計畫
               </div>
             `;
           }
