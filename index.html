@@ -231,7 +231,7 @@
                 <span>拍攝 / 上傳餐廳大門照片</span>
               </label>
               <input type="file" id="storefrontPhotoInput" accept="image/*" class="hidden" />
-              <span id="storefrontPhotoStatus" class="text-[11px] text-stone-400">尚未上傳（必填）</span>
+              <span id="storefrontPhotoStatus" class="text-[11px] text-stone-400">尚未上傳</span>
             </div>
             <div id="storefrontPhotoPreviewWrap" class="hidden mt-2.5 inline-flex flex-col items-start gap-1.5 p-2 rounded-xl border border-stone-200 bg-stone-50">
               <img id="storefrontPhotoPreviewImg" src="" alt="餐廳大門照片" class="max-h-44 rounded-lg border border-stone-200 object-contain cursor-zoom-in bg-white" />
@@ -2554,7 +2554,7 @@
       } else {
         img.src = '';
         wrap.classList.add('hidden');
-        status.textContent = '尚未上傳（必填）';
+        status.textContent = '尚未上傳';
         status.className = 'text-[11px] text-stone-400';
       }
     }
