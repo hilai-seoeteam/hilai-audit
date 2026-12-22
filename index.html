@@ -3612,7 +3612,7 @@
         };
         const periodLabel = getBimonthlyPeriodLabel(inspectionDate);
         const actionPlanBaseUrl = 'https://script.google.com/macros/s/AKfycbxvgKEn3xPvdXJYwq1HmvAgmFppPQrw3m37lsTjnkjEdTtBrhsQXB05Y3RoPgMN2zqy/exec';
-        const actionPlanUrl = (data && data.actionPlanUrl) ? data.actionPlanUrl : `${actionPlanBaseUrl}?brand=${encodeURIComponent(brand)}&store=${encodeURIComponent(store)}&period=${encodeURIComponent(periodLabel)}`;
+        const actionPlanUrl = (data && data.actionPlanUrl) ? data.actionPlanUrl : `${actionPlanBaseUrl}?period=${encodeURIComponent(periodLabel)}`;
         let actionPlanHtml = '';
         if (state.auditMode === '分店自評') {
           if (totalDefects > 0) {
