@@ -492,19 +492,23 @@
     </div>
   </div>
 
-  <footer class="max-w-4xl mx-auto px-3 sm:px-5 pt-4 pb-6 text-center text-xs text-stone-400 space-y-1">
-    <div>Copyright © 2026 Hi-Lai Foods - SEOE Team. All Rights Reserved.</div>
-    <div>．僅供內部同仁自評與稽核使用．</div>
+  <footer class="max-w-4xl mx-auto px-3 sm:px-5 pt-4 pb-6 text-center text-xs text-stone-400">
+    <div>Copyright © <span id="copyrightYear"></span> Hi-Lai Foods - SEOE Team. All Rights Reserved.</div>
   </footer>
+  <script>
+    (function () {
+      var el = document.getElementById('copyrightYear');
+      if (el) el.textContent = new Date().getFullYear();
+    })();
+  </script>
 
   <!-- HQ Passcode Verification Modal -->
   <div id="hqPasscodeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-[#6B1D2F]">總部稽核身分驗證</h3>
+        <h3 class="text-base font-bold text-[#6B1D2F]">SEOE Team身分驗證</h3>
         <button type="button" id="closeHqModalBtn" class="text-stone-400 hover:text-stone-600 text-lg font-bold px-2">✕</button>
       </div>
-      <p class="text-xs text-stone-600">請輸入總部稽核人員專屬密碼，驗證通過後將自動帶入檢視者姓名。</p>
       <input type="password" id="hqPasscodeInput" inputmode="numeric" placeholder="請輸入密碼" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]" />
       <div id="hqPasscodeError" class="hidden text-xs text-red-600 font-semibold"></div>
       <div class="pt-1 flex justify-end gap-2">
