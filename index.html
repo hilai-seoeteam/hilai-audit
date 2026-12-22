@@ -2195,6 +2195,7 @@
 }
   </script>
   <script>
+    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyAiiRdA65H9MPGRhKyQmwTFzyCXQUsDM4GDWIfDSg5rH3v7tT2zsrgHUmR1Szx_MkutA/exec';
     const AUDIT_DATA = JSON.parse(document.getElementById('audit-data').textContent);
 
     // Application State
@@ -2266,7 +2267,7 @@
     }
 
     async function loadRemoteStoreConfig() {
-      const gasUrl = 'https://script.google.com/macros/s/AKfycbyAiiRdA65H9MPGRhKyQmwTFzyCXQUsDM4GDWIfDSg5rH3v7tT2zsrgHUmR1Szx_MkutA/exec';
+      const gasUrl = GAS_WEBAPP_URL;
       const badge = document.getElementById('configSyncBadge');
       try {
         const res = await fetch(gasUrl + '?action=getConfig');
@@ -2604,7 +2605,7 @@
       btn.textContent = '驗證中...';
       err.classList.add('hidden');
 
-      const gasUrl = 'https://script.google.com/macros/s/AKfycbyAiiRdA65H9MPGRhKyQmwTFzyCXQUsDM4GDWIfDSg5rH3v7tT2zsrgHUmR1Szx_MkutA/exec';
+      const gasUrl = GAS_WEBAPP_URL;
       let valid = false;
       let inspectorName = '';
       try {
@@ -2818,7 +2819,7 @@
       const endM = startM + 1;
       const pad2 = n => (n < 10 ? '0' + n : String(n));
       const bimonthLabel = `${yyyy}_${pad2(startM)}-${pad2(endM)}`;
-      const gasUrl = 'https://script.google.com/macros/s/AKfycbyAiiRdA65H9MPGRhKyQmwTFzyCXQUsDM4GDWIfDSg5rH3v7tT2zsrgHUmR1Szx_MkutA/exec';
+      const gasUrl = GAS_WEBAPP_URL;
 
       try {
         if (!state.phoneCheckCache[bimonthLabel]) {
@@ -3513,7 +3514,7 @@
         }
       };
 
-      const gasUrl = 'https://script.google.com/macros/s/AKfycbyAiiRdA65H9MPGRhKyQmwTFzyCXQUsDM4GDWIfDSg5rH3v7tT2zsrgHUmR1Szx_MkutA/exec';
+      const gasUrl = GAS_WEBAPP_URL;
       const filename = document.getElementById('pdfFilenamePreview').textContent;
 
       if (!gasUrl) {
@@ -3860,7 +3861,7 @@
       state.isDraftBusy = true;
       if (btn) { btn.disabled = true; btn.textContent = '暫存中...'; }
 
-      const gasUrl = 'https://script.google.com/macros/s/AKfycbyAiiRdA65H9MPGRhKyQmwTFzyCXQUsDM4GDWIfDSg5rH3v7tT2zsrgHUmR1Szx_MkutA/exec';
+      const gasUrl = GAS_WEBAPP_URL;
       try {
         const draftPayload = collectDraftPayload();
         const res = await fetch(gasUrl, {
@@ -3912,7 +3913,7 @@
       const checkBtn = document.getElementById('checkDraftBtn');
       if (forceManual && checkBtn) { checkBtn.disabled = true; checkBtn.textContent = '檢查中...'; }
 
-      const gasUrl = 'https://script.google.com/macros/s/AKfycbyAiiRdA65H9MPGRhKyQmwTFzyCXQUsDM4GDWIfDSg5rH3v7tT2zsrgHUmR1Szx_MkutA/exec';
+      const gasUrl = GAS_WEBAPP_URL;
       try {
         const res = await fetch(`${gasUrl}?action=checkDraft&auditMode=${encodeURIComponent(state.auditMode)}&brand=${encodeURIComponent(brand)}&store=${encodeURIComponent(store)}&inspectionDate=${encodeURIComponent(inspectionDate)}`);
         const data = await res.json();
@@ -3957,7 +3958,7 @@
       document.getElementById('discardDraftBtn').onclick = async () => {
         const dBtn = document.getElementById('discardDraftBtn');
         dBtn.disabled = true; dBtn.textContent = '刪除中...';
-        const gasUrl = 'https://script.google.com/macros/s/AKfycbyAiiRdA65H9MPGRhKyQmwTFzyCXQUsDM4GDWIfDSg5rH3v7tT2zsrgHUmR1Szx_MkutA/exec';
+        const gasUrl = GAS_WEBAPP_URL;
         try {
           await fetch(`${gasUrl}?action=deleteDraft&auditMode=${encodeURIComponent(info.auditMode)}&brand=${encodeURIComponent(info.brand)}&store=${encodeURIComponent(info.store)}&inspectionDate=${encodeURIComponent(info.inspectionDate)}`);
           const dst = document.getElementById('draftStatusText');
@@ -3970,7 +3971,7 @@
       document.getElementById('loadDraftBtn').onclick = async () => {
         const lBtn = document.getElementById('loadDraftBtn');
         lBtn.disabled = true; lBtn.textContent = '載入中...';
-        const gasUrl = 'https://script.google.com/macros/s/AKfycbyAiiRdA65H9MPGRhKyQmwTFzyCXQUsDM4GDWIfDSg5rH3v7tT2zsrgHUmR1Szx_MkutA/exec';
+        const gasUrl = GAS_WEBAPP_URL;
         try {
           const res = await fetch(`${gasUrl}?action=loadDraft&auditMode=${encodeURIComponent(info.auditMode)}&brand=${encodeURIComponent(info.brand)}&store=${encodeURIComponent(info.store)}&inspectionDate=${encodeURIComponent(info.inspectionDate)}`);
           const data = await res.json();
