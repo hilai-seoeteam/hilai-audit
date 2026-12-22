@@ -3612,20 +3612,20 @@
         };
         const periodLabel = getBimonthlyPeriodLabel(inspectionDate);
         const actionPlanBaseUrl = 'https://script.google.com/macros/s/AKfycbxvgKEn3xPvdXJYwq1HmvAgmFppPQrw3m37lsTjnkjEdTtBrhsQXB05Y3RoPgMN2zqy/exec';
-        const actionPlanUrl = `${actionPlanBaseUrl}?brand=${encodeURIComponent(brand)}&store=${encodeURIComponent(store)}&period=${encodeURIComponent(periodLabel)}`;
+        const actionPlanUrl = (data && data.actionPlanUrl) ? data.actionPlanUrl : `${actionPlanBaseUrl}?brand=${encodeURIComponent(brand)}&store=${encodeURIComponent(store)}&period=${encodeURIComponent(periodLabel)}`;
         let actionPlanHtml = '';
         if (state.auditMode === '分店自評') {
           if (totalDefects > 0) {
             actionPlanHtml = `
               <div class="mt-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
                 <div class="text-xs font-bold text-amber-900">本次共 ${totalDefects} 項缺失，改善期限：${deadlineDate}（7日內）</div>
-                <a href="${actionPlanUrl}" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center py-2.5 px-4 rounded-xl theme-burgundy text-white text-xs font-bold shadow-sm hover:opacity-95 transition">前往填寫改善計畫 ↗</a>
+                <a href="${actionPlanUrl}" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center py-2.5 px-4 rounded-xl theme-burgundy text-white text-xs font-bold shadow-sm hover:opacity-95 transition">立即前往填寫改善計畫 →</a>
               </div>
             `;
           } else {
             actionPlanHtml = `
               <div class="mt-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800 text-center">
-                本次無缺失，免填改善計畫
+                本次全數合格無缺失，免填改善計畫
               </div>
             `;
           }
