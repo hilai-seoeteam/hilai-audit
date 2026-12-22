@@ -3588,6 +3588,38 @@
         state.lastCheckedDraftKey = '';
         const dst = document.getElementById('draftStatusText');
         if (dst) dst.textContent = '檢視表單支援暫存。提醒您暫存檔僅保留七天，請注意在時限內送出喔！👍';
+        const totalDefects = (calc.cleanDeductions ? calc.cleanDeductions.length : 0)
+          + (calc.serviceDeductions ? calc.serviceDeductions.length : 0)
+          + (calc.pestPenalty ? 1 : 0);
+        const addDaysYmd = (ymd, days) => {
+          const parts = String(ymd || '').split('-').map(Number);
+          const d = (parts.length === 3 && !parts.some(isNaN))
+            ? new Date(parts[0], parts[1] - 1, parts[2])
+            : new Date();
+          d.setDate(d.getDate() + days);
+          const p = n => (n < 10 ? '0' + n : String(n));
+          return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+        };
+        const deadlineDate = addDaysYmd(inspectionDate, 7);
+        const actionPlanBaseUrl = 'https://script.google.com/macros/s/AKfycbxvgKEn3xPvdXJYwq1HmvAgmFppPQrw3m37lsTjnkjEdTtBrhsQXB05Y3RoPgMN2zqy/exec';
+        const actionPlanUrl = `${actionPlanBaseUrl}?brand=${encodeURIComponent(brand)}&store=${encodeURIComponent(store)}&mode=${encodeURIComponent(state.auditMode)}&date=${encodeURIComponent(inspectionDate)}`;
+        let actionPlanHtml = '';
+        if (state.auditMode === '分店自評') {
+          if (totalDefects > 0) {
+            actionPlanHtml = `
+              <div class="mt-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+                <div class="text-xs font-bold text-amber-900">本次共 ${totalDefects} 項缺失，改善期限：${deadlineDate}（7日內）</div>
+                <a href="${actionPlanUrl}" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center py-2.5 px-4 rounded-xl theme-burgundy text-white text-xs font-bold shadow-sm hover:opacity-95 transition">前往填寫改善計畫 ↗</a>
+              </div>
+            `;
+          } else {
+            actionPlanHtml = `
+              <div class="mt-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800 text-center">
+                本次全數合格無缺失，免填改善計畫
+              </div>
+            `;
+          }
+        }
         showModal('上傳與 PDF 歸檔成功', `
           <p class="text-emerald-700 font-semibold">已成功轉存 PDF 至 SEOE Team！</p>
           <div class="text-xs space-y-1.5 pt-1">
@@ -3595,6 +3627,7 @@
             ${data.emailSent ? `<div class="text-emerald-700"><b>信件通知：</b>已同步寄送 PDF 至 ${data.sentTo || ''}</div>` : ''}
             <div class="pt-1 text-stone-600">請至信箱查看報告。若有任何問題，歡迎與SEOE Team聯繫。</div>
           </div>
+          ${actionPlanHtml}
         `);
       };
       const onError = (msg) => {
