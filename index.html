@@ -34,6 +34,18 @@
     [id^="clean-sec-"], [id^="svc-sec-"] {
       scroll-margin-top: 142px;
     }
+    [id^="row-"] {
+      scroll-margin-top: 156px;
+    }
+    @keyframes criticalPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.55); }
+      50% { box-shadow: 0 0 0 6px rgba(217, 119, 6, 0.25); }
+    }
+    .critical-highlight-pulse {
+      animation: criticalPulse 0.85s ease-in-out 3;
+      outline: 2px solid #d97706;
+      outline-offset: -2px;
+    }
     @media (max-width: 640px) {
       input:not([type="checkbox"]):not([type="radio"]), select, textarea {
         font-size: 16px !important;
@@ -112,9 +124,11 @@
         </button>
         <button type="button" data-tab="cleaning" class="tab-btn shrink-0 sm:flex-1 whitespace-nowrap py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white/15 text-white hover:bg-white/25">
           <span>清潔檢視 (40%)</span>
+          <span id="tabCleanCritBadge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-300 text-amber-950 leading-none"></span>
         </button>
         <button type="button" data-tab="service" class="tab-btn shrink-0 sm:flex-1 whitespace-nowrap py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white/15 text-white hover:bg-white/25">
           <span>服務檢視 (60%)</span>
+          <span id="tabServiceCritBadge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-300 text-amber-950 leading-none"></span>
         </button>
         <button type="button" data-tab="operations" class="tab-btn shrink-0 sm:flex-1 whitespace-nowrap py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white/15 text-white hover:bg-white/25">
           <span>營運狀況</span>
@@ -264,6 +278,20 @@
             <span id="restroomStatusText" class="text-xs font-semibold text-stone-700">無獨立洗手間 (自動依店別判定)</span>
           </label>
         </div>
+        <div id="cleanCriticalProgressBar" class="hidden rounded-xl border border-amber-200 bg-amber-50/90 px-3 py-2.5 space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+              <span class="inline-block px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-bold">※重點題</span>
+              <span id="cleanCriticalProgressText">已完成 0 / 19 題（分店自評須逐一檢視後方可送出）</span>
+            </div>
+            <button type="button" id="jumpNextCleanCriticalBtn" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold transition shadow-sm">
+              跳至下一題待檢視 ↓
+            </button>
+          </div>
+          <div class="w-full h-1.5 bg-amber-200/80 rounded-full overflow-hidden">
+            <div id="cleanCriticalProgressFill" class="h-full bg-amber-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
         <div id="cleaningSectionNav" class="flex flex-wrap gap-1.5"></div>
       </div>
 
@@ -319,6 +347,20 @@
         <div>
           <h2 class="text-base font-bold text-[#5C4033]">餐廳服務檢視表（佔總分 60%）</h2>
           <p class="text-xs text-stone-500">一般題項扣 5 分、※重點題項扣 8 分；勾選不合格時說明為必填，「服裝儀容」缺失需附照片</p>
+        </div>
+        <div id="serviceCriticalProgressBar" class="hidden rounded-xl border border-amber-200 bg-amber-50/90 px-3 py-2.5 space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+              <span class="inline-block px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-bold">※重點題</span>
+              <span id="serviceCriticalProgressText">已完成 0 / 16 題（分店自評須逐一檢視後方可送出）</span>
+            </div>
+            <button type="button" id="jumpNextServiceCriticalBtn" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold transition shadow-sm">
+              跳至下一題待檢視 ↓
+            </button>
+          </div>
+          <div class="w-full h-1.5 bg-amber-200/80 rounded-full overflow-hidden">
+            <div id="serviceCriticalProgressFill" class="h-full bg-amber-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
         </div>
         <div id="serviceSectionNav" class="flex flex-wrap gap-1.5"></div>
       </div>
@@ -450,6 +492,17 @@
         </div>
       </div>
 
+      <!-- Critical Unanswered Reminder (Self-Audit Mode Only) -->
+      <div id="summaryCriticalAlert" class="hidden rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+        <div class="space-y-0.5">
+          <div class="text-sm font-bold text-amber-950" id="summaryCriticalAlertTitle">尚有 ※ 重點題項未完成檢視</div>
+          <div class="text-xs text-amber-800" id="summaryCriticalAlertDesc">分店自評模式須逐一檢視所有 ※ 重點題項（點選「合格」或「不合格」）後方可送出。</div>
+        </div>
+        <button type="button" id="summaryJumpFirstCriticalBtn" class="shrink-0 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition">
+          前往第一題待檢視 →
+        </button>
+      </div>
+
       <!-- Store Manager Signature -->
       <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 sm:p-5 space-y-3">
         <div class="flex items-center justify-between">
@@ -516,6 +569,50 @@
       if (el) el.textContent = new Date().getFullYear();
     })();
   </script>
+
+  <!-- Mode Switch Guard Modal (Scheme B: Save Draft or Confirm Discard) -->
+  <div id="modeSwitchGuardModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-stone-200 overflow-hidden">
+      <div class="bg-amber-600 text-white px-5 py-3.5 flex items-center justify-between">
+        <div class="font-bold text-sm flex items-center gap-1.5">
+          <span>🔒</span>
+          <span>尚有未儲存的稽核進度</span>
+        </div>
+        <button type="button" id="closeModeGuardModalBtn" class="text-white/80 hover:text-white text-lg leading-none font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p id="modeGuardDesc" class="text-xs sm:text-sm text-stone-700 leading-relaxed"></p>
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+          為避免已填寫的題項、缺失說明或照片遭到清空重填，請先點選「<b>立即暫存草稿</b>」或完成送出後，再切換評鑑方式。
+        </div>
+        <div class="flex flex-col gap-2">
+          <button type="button" id="modeGuardSaveDraftBtn" class="w-full py-2.5 px-4 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-sm font-bold shadow-sm transition">
+            立即暫存草稿
+          </button>
+          <button type="button" id="modeGuardKeepBtn" class="w-full py-2 px-4 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold transition">
+            繼續填寫目前表單
+          </button>
+        </div>
+        <!-- Scheme B: Secondary Escape Hatch -->
+        <div class="pt-2 border-t border-stone-100 text-center">
+          <button type="button" id="modeGuardRevealDiscardBtn" class="text-[11px] text-stone-400 hover:text-red-600 underline transition">
+            選錯模式了？放棄目前填寫並切換
+          </button>
+          <div id="modeGuardDiscardConfirmBox" class="hidden mt-3 p-3 rounded-xl bg-red-50 border border-red-200 text-left space-y-2.5">
+            <p id="modeGuardDiscardWarn" class="text-xs text-red-800 font-semibold leading-relaxed"></p>
+            <div class="flex items-center justify-end gap-2">
+              <button type="button" id="modeGuardCancelDiscardBtn" class="px-3 py-1.5 rounded-lg bg-white border border-stone-300 text-stone-700 text-xs font-semibold hover:bg-stone-50">
+                取消
+              </button>
+              <button type="button" id="modeGuardConfirmDiscardBtn" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-sm">
+                確定放棄並切換
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- HQ Passcode Verification Modal -->
   <div id="hqPasscodeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
@@ -2244,6 +2341,9 @@
       isDraftBusy: false,
       lastCheckedDraftKey: '',
       pendingDraftQuery: null,
+      hasUnsavedChanges: false,
+      pendingSwitchTargetMode: '',
+      pendingDiscardSwitchToHq: false,
       settings: { formVersion: '20260901版', passThreshold: 70, warnThreshold: 60 },
       focusItems: {
         cleaning: [
@@ -2368,17 +2468,87 @@
         });
       });
 
-      // Mode toggle
+      // Mode toggle (guarded when in-progress unsaved changes exist)
       document.querySelectorAll('.mode-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const targetMode = btn.dataset.mode;
           if (targetMode === state.auditMode) return;
+          if (state.hasUnsavedChanges) {
+            openModeSwitchGuardModal(targetMode);
+            return;
+          }
           if (targetMode === '總部稽核') {
             openHqPasscodeModal();
             return;
           }
           applyAuditMode('分店自評', '');
         });
+      });
+
+      // Mode Switch Guard Modal events (Scheme B)
+      const closeGuardBtn = document.getElementById('closeModeGuardModalBtn');
+      const keepGuardBtn = document.getElementById('modeGuardKeepBtn');
+      const saveDraftGuardBtn = document.getElementById('modeGuardSaveDraftBtn');
+      const revealDiscardBtn = document.getElementById('modeGuardRevealDiscardBtn');
+      const cancelDiscardBtn = document.getElementById('modeGuardCancelDiscardBtn');
+      const confirmDiscardBtn = document.getElementById('modeGuardConfirmDiscardBtn');
+      if (closeGuardBtn) closeGuardBtn.addEventListener('click', closeModeSwitchGuardModal);
+      if (keepGuardBtn) keepGuardBtn.addEventListener('click', closeModeSwitchGuardModal);
+      if (saveDraftGuardBtn) {
+        saveDraftGuardBtn.addEventListener('click', () => {
+          closeModeSwitchGuardModal();
+          saveDraftToCloud();
+        });
+      }
+      if (revealDiscardBtn) {
+        revealDiscardBtn.addEventListener('click', () => {
+          const box = document.getElementById('modeGuardDiscardConfirmBox');
+          if (box) box.classList.remove('hidden');
+          revealDiscardBtn.classList.add('hidden');
+        });
+      }
+      if (cancelDiscardBtn) {
+        cancelDiscardBtn.addEventListener('click', () => {
+          const box = document.getElementById('modeGuardDiscardConfirmBox');
+          if (box) box.classList.add('hidden');
+          if (revealDiscardBtn) revealDiscardBtn.classList.remove('hidden');
+        });
+      }
+      if (confirmDiscardBtn) {
+        confirmDiscardBtn.addEventListener('click', () => {
+          const targetMode = state.pendingSwitchTargetMode;
+          closeModeSwitchGuardModal();
+          if (targetMode === '總部稽核') {
+            state.pendingDiscardSwitchToHq = true;
+            openHqPasscodeModal();
+          } else if (targetMode === '分店自評') {
+            resetFormForModeSwitch();
+            clearUnsavedChanges();
+            applyAuditMode('分店自評', '');
+          }
+        });
+      }
+
+      // Track unsaved edits on text inputs, notes, operations & focus items
+      [
+        'inspector', 'dutyManager', 'topManager',
+        'cleanNote1', 'cleanNote2', 'cleanNote3', 'cleanNote4',
+        'svcNote1', 'svcNote2', 'svcNote3', 'svcNote4',
+        'svcRevenue', 'svcStaffingActual', 'svcStaffingScheduled', 'svcManpower', 'svcTraffic'
+      ].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', () => {
+            if (!el.readOnly) markUnsavedChanges();
+          });
+        }
+      });
+      ['cleanFocusContainer', 'serviceFocusContainer'].forEach(cid => {
+        const box = document.getElementById(cid);
+        if (box) {
+          box.addEventListener('input', markUnsavedChanges);
+          box.addEventListener('change', markUnsavedChanges);
+        }
       });
 
       document.getElementById('closeHqModalBtn').addEventListener('click', closeHqPasscodeModal);
@@ -2427,6 +2597,36 @@
 
       // Restroom is locked automatically by brand/store
 
+      // Jump to next unanswered critical item buttons
+      const jumpCleanBtn = document.getElementById('jumpNextCleanCriticalBtn');
+      if (jumpCleanBtn) {
+        jumpCleanBtn.addEventListener('click', () => {
+          const stats = getCriticalProgressStats();
+          if (stats.cleaning.unansweredItems.length > 0) {
+            jumpToCriticalItem('cleaning', stats.cleaning.unansweredItems[0].id);
+          }
+        });
+      }
+      const jumpSvcBtn = document.getElementById('jumpNextServiceCriticalBtn');
+      if (jumpSvcBtn) {
+        jumpSvcBtn.addEventListener('click', () => {
+          const stats = getCriticalProgressStats();
+          if (stats.service.unansweredItems.length > 0) {
+            jumpToCriticalItem('service', stats.service.unansweredItems[0].id);
+          }
+        });
+      }
+      const sumJumpBtn = document.getElementById('summaryJumpFirstCriticalBtn');
+      if (sumJumpBtn) {
+        sumJumpBtn.addEventListener('click', () => {
+          const stats = getCriticalProgressStats();
+          if (stats.allUnanswered.length > 0) {
+            const first = stats.allUnanswered[0];
+            jumpToCriticalItem(first.tab, first.id);
+          }
+        });
+      }
+
       // Pest toggle
       document.getElementById('pestToggleBtn').addEventListener('click', () => {
         state.pestFailed = !state.pestFailed;
@@ -2438,6 +2638,7 @@
           btn.textContent = '合格 (未發現)';
           btn.className = 'px-3.5 py-2 rounded-lg text-xs font-bold border transition bg-emerald-50 text-emerald-700 border-emerald-300';
         }
+        markUnsavedChanges();
         recalculateAll();
       });
 
@@ -2456,6 +2657,7 @@
             state.cleaningOtherPhotos.push({ dataUrl: compressed, note: '' });
           }
           e.target.value = '';
+          markUnsavedChanges();
           renderCleaningOtherPhotos();
         });
       }
@@ -2469,6 +2671,7 @@
             state.serviceOtherPhotos.push({ dataUrl: compressed, note: '' });
           }
           e.target.value = '';
+          markUnsavedChanges();
           renderServiceOtherPhotos();
         });
       }
@@ -2575,6 +2778,7 @@
           try {
             const compressed = await compressImage(file, 1280, 0.78);
             state.storefrontPhoto = compressed;
+            markUnsavedChanges();
             renderStorefrontPhoto();
           } catch (err) {
             showModal('照片讀取失敗', '<p class="text-red-600">無法讀取所選照片，請重新拍攝或選擇其他圖片。</p>');
@@ -2587,6 +2791,7 @@
       if (removeBtn) {
         removeBtn.addEventListener('click', () => {
           state.storefrontPhoto = '';
+          markUnsavedChanges();
           renderStorefrontPhoto();
         });
       }
@@ -2618,6 +2823,97 @@
       return true;
     }
 
+    function updateModeButtonsLockUI() {
+      document.querySelectorAll('.mode-btn').forEach(b => {
+        const active = b.dataset.mode === state.auditMode;
+        const badge = b.querySelector('span:last-child');
+        if (!badge) return;
+        if (active) {
+          badge.textContent = '已選擇';
+          badge.className = 'text-xs px-2 py-0.5 rounded-full bg-[#6B1D2F] text-white';
+        } else if (state.hasUnsavedChanges) {
+          badge.textContent = '🔒 須先暫存';
+          badge.className = 'text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold';
+        } else {
+          badge.textContent = '點擊切換';
+          badge.className = 'text-xs px-2 py-0.5 rounded-full bg-stone-100 text-stone-500';
+        }
+      });
+    }
+
+    function markUnsavedChanges() {
+      if (!state.hasUnsavedChanges) {
+        state.hasUnsavedChanges = true;
+        updateModeButtonsLockUI();
+      }
+    }
+
+    function clearUnsavedChanges() {
+      state.hasUnsavedChanges = false;
+      updateModeButtonsLockUI();
+    }
+
+    function openModeSwitchGuardModal(targetMode) {
+      state.pendingSwitchTargetMode = targetMode;
+      const m = document.getElementById('modeSwitchGuardModal');
+      const desc = document.getElementById('modeGuardDesc');
+      const warn = document.getElementById('modeGuardDiscardWarn');
+      const box = document.getElementById('modeGuardDiscardConfirmBox');
+      const revealBtn = document.getElementById('modeGuardRevealDiscardBtn');
+      if (!m) return;
+      if (desc) {
+        desc.innerHTML = `您目前正在進行「<b class="text-[#6B1D2F]">${escapeHtmlStr(state.auditMode)}</b>」，且有尚未暫存或送出的填寫進度，暫時無法直接切換至「<b>${escapeHtmlStr(targetMode)}</b>」。`;
+      }
+      if (warn) {
+        warn.textContent = `確定要清除目前尚未暫存的所有填寫內容與照片，並切換至「${targetMode}」嗎？此操作無法復原。`;
+      }
+      if (box) box.classList.add('hidden');
+      if (revealBtn) {
+        revealBtn.textContent = `選錯模式了？放棄目前填寫並切換至「${targetMode}」`;
+        revealBtn.classList.remove('hidden');
+      }
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModeSwitchGuardModal() {
+      const m = document.getElementById('modeSwitchGuardModal');
+      if (!m) return;
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function resetFormForModeSwitch() {
+      state.cleaningAnswers = {};
+      state.serviceAnswers = {};
+      state.pestFailed = false;
+      updatePestButtonUI();
+      state.storefrontPhoto = '';
+      renderStorefrontPhoto();
+      state.cleaningOtherPhotos = [];
+      state.serviceOtherPhotos = [];
+      renderCleaningOtherPhotos();
+      renderServiceOtherPhotos();
+      [
+        'dutyManager', 'topManager', 'signerNameInput',
+        'cleanNote1', 'cleanNote2', 'cleanNote3', 'cleanNote4',
+        'svcNote1', 'svcNote2', 'svcNote3', 'svcNote4',
+        'svcRevenue', 'svcStaffingActual', 'svcStaffingScheduled', 'svcManpower', 'svcTraffic'
+      ].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      state.signerManuallyEdited = false;
+      if (sigCtx && sigCanvas) {
+        sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+      }
+      state.hasSigned = false;
+      renderFocusItems();
+      renderCleaningSections();
+      renderServiceSections();
+      recalculateAll();
+    }
+
     function applyAuditMode(mode, verifiedInspector) {
       state.auditMode = mode;
       document.querySelectorAll('.mode-btn').forEach(b => {
@@ -2642,7 +2938,9 @@
         inspInput.readOnly = true;
         inspInput.classList.add('bg-stone-100', 'text-stone-700', 'font-semibold');
         if (lockBadge) lockBadge.classList.remove('hidden');
+        syncAllRowsForAuditMode();
         setPhoneItemsLocked(true);
+        recalculateAll();
       } else {
         inspInput.readOnly = false;
         inspInput.value = '';
@@ -2653,9 +2951,18 @@
         if (ps) ps.textContent = '';
         renderPhoneCallLogs([]);
         setPhoneItemsLocked(false);
-        ['S_A_1','S_A_2','S_A_3','S_A_4','S_A_5','S_A_6'].forEach(id => setChecklistItemUI(id, false, ''));
+        // 切回分店自評時，將原由後台鎖定帶入的電話檢視題重置為未人工點選狀態（其中 ※ 重點題將自動回復為待檢視）
+        ['S_A_1','S_A_2','S_A_3','S_A_4','S_A_5','S_A_6'].forEach(id => {
+          if (state.serviceAnswers[id]) {
+            state.serviceAnswers[id].failed = false;
+            state.serviceAnswers[id].note = '';
+            state.serviceAnswers[id].userTouched = false;
+          }
+        });
+        syncAllRowsForAuditMode();
         recalculateAll();
       }
+      updateModeButtonsLockUI();
       updateHeaderMeta();
     }
 
@@ -2671,6 +2978,7 @@
     }
 
     function closeHqPasscodeModal() {
+      state.pendingDiscardSwitchToHq = false;
       const m = document.getElementById('hqPasscodeModal');
       m.classList.add('hidden');
       m.classList.remove('flex');
@@ -2718,7 +3026,12 @@
       }
 
       if (valid && inspectorName) {
+        const shouldDiscard = !!state.pendingDiscardSwitchToHq;
         closeHqPasscodeModal();
+        if (shouldDiscard) {
+          resetFormForModeSwitch();
+          clearUnsavedChanges();
+        }
         applyAuditMode('總部稽核', inspectorName);
       } else {
         err.textContent = '密碼錯誤，非授權人員無法進入總部稽核模式';
@@ -2859,27 +3172,340 @@
       });
     }
 
-    function setChecklistItemUI(itemId, isFailed, noteText) {
-      const row = document.getElementById(`row-${itemId}`);
-      if (!row) return;
+    function isCriticalManualRequired(item) {
+      return state.auditMode === '分店自評' && !!(item && item.isCritical);
+    }
+
+    function initOrSyncAnswerState(storeObj, item) {
+      const prev = storeObj[item.id];
+      const needsManual = isCriticalManualRequired(item);
+      if (prev && typeof prev === 'object') {
+        const userTouched = !!prev.userTouched || !!prev.failed;
+        const answered = userTouched
+          ? (typeof prev.answered === 'boolean' ? prev.answered : true)
+          : !needsManual;
+        storeObj[item.id] = {
+          failed: !!prev.failed,
+          answered,
+          userTouched,
+          note: prev.note || '',
+          photos: Array.isArray(prev.photos) ? prev.photos : []
+        };
+      } else {
+        storeObj[item.id] = {
+          failed: false,
+          answered: !needsManual,
+          userTouched: false,
+          note: '',
+          photos: []
+        };
+      }
+      return storeObj[item.id];
+    }
+
+    function applyRowVisualState(row, item, ans) {
+      if (!row || !ans) return;
       const passBtn = row.querySelector('.pass-btn');
       const failBtn = row.querySelector('.fail-btn');
+      const btnGroup = row.querySelector('.answer-btn-group');
       const defectBox = row.querySelector('.defect-box');
+      const unansweredPill = row.querySelector('.unanswered-pill');
+      const isUnanswered = isCriticalManualRequired(item) && !ans.answered;
+
+      if (isUnanswered) {
+        row.classList.remove('bg-red-50/30');
+        row.classList.add('bg-amber-50/60', 'border-l-4', 'border-l-amber-400');
+        if (btnGroup) {
+          btnGroup.classList.remove('border-stone-200');
+          btnGroup.classList.add('border-amber-300');
+        }
+        if (passBtn) passBtn.className = 'pass-btn px-3 py-1.5 text-xs font-bold bg-white text-stone-600 hover:bg-emerald-50 hover:text-emerald-700';
+        if (failBtn) failBtn.className = 'fail-btn px-3 py-1.5 text-xs font-bold bg-white text-stone-600 hover:bg-red-50 hover:text-red-700';
+        if (defectBox) defectBox.classList.add('hidden');
+        if (unansweredPill) unansweredPill.classList.remove('hidden');
+      } else if (ans.failed) {
+        row.classList.remove('bg-amber-50/60', 'border-l-4', 'border-l-amber-400');
+        row.classList.add('bg-red-50/30');
+        if (btnGroup) {
+          btnGroup.classList.remove('border-amber-300');
+          btnGroup.classList.add('border-stone-200');
+        }
+        if (passBtn) passBtn.className = 'pass-btn px-3 py-1.5 text-xs font-bold text-stone-500 hover:bg-stone-100';
+        if (failBtn) failBtn.className = 'fail-btn px-3 py-1.5 text-xs font-bold bg-red-600 text-white';
+        if (defectBox) defectBox.classList.remove('hidden');
+        if (unansweredPill) unansweredPill.classList.add('hidden');
+      } else {
+        row.classList.remove('bg-red-50/30', 'bg-amber-50/60', 'border-l-4', 'border-l-amber-400');
+        if (btnGroup) {
+          btnGroup.classList.remove('border-amber-300');
+          btnGroup.classList.add('border-stone-200');
+        }
+        if (passBtn) passBtn.className = 'pass-btn px-3 py-1.5 text-xs font-bold bg-emerald-600 text-white';
+        if (failBtn) failBtn.className = 'fail-btn px-3 py-1.5 text-xs font-bold text-stone-500 hover:bg-stone-100';
+        if (defectBox) defectBox.classList.add('hidden');
+        if (unansweredPill) unansweredPill.classList.add('hidden');
+      }
+    }
+
+    function syncAllRowsForAuditMode() {
+      AUDIT_DATA.cleaningSections.forEach(sec => {
+        sec.items.forEach(item => {
+          const ans = initOrSyncAnswerState(state.cleaningAnswers, item);
+          const row = document.getElementById(`row-${item.id}`);
+          applyRowVisualState(row, item, ans);
+        });
+      });
+      AUDIT_DATA.serviceSections.forEach(sec => {
+        sec.items.forEach(item => {
+          const ans = initOrSyncAnswerState(state.serviceAnswers, item);
+          const row = document.getElementById(`row-${item.id}`);
+          const noteInput = row ? row.querySelector('.note-input') : null;
+          if (noteInput) noteInput.value = ans.note || '';
+          applyRowVisualState(row, item, ans);
+        });
+      });
+    }
+
+    function findServiceItemById(itemId) {
+      for (const sec of (AUDIT_DATA.serviceSections || [])) {
+        const found = (sec.items || []).find(it => it.id === itemId);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    function setChecklistItemUI(itemId, isFailed, noteText) {
+      const row = document.getElementById(`row-${itemId}`);
+      if (!row || !state.serviceAnswers[itemId]) return;
+      const item = findServiceItemById(itemId);
       const noteInput = row.querySelector('.note-input');
       state.serviceAnswers[itemId].failed = !!isFailed;
+      state.serviceAnswers[itemId].answered = true;
+      state.serviceAnswers[itemId].userTouched = true;
       state.serviceAnswers[itemId].note = noteText || '';
       if (noteInput) noteInput.value = noteText || '';
-      if (isFailed) {
-        passBtn.className = 'pass-btn px-3 py-1.5 text-xs font-bold text-stone-500 hover:bg-stone-100';
-        failBtn.className = 'fail-btn px-3 py-1.5 text-xs font-bold bg-red-600 text-white';
-        defectBox.classList.remove('hidden');
-        row.classList.add('bg-red-50/30');
-      } else {
-        passBtn.className = 'pass-btn px-3 py-1.5 text-xs font-bold bg-emerald-600 text-white';
-        failBtn.className = 'fail-btn px-3 py-1.5 text-xs font-bold text-stone-500 hover:bg-stone-100';
-        defectBox.classList.add('hidden');
-        row.classList.remove('bg-red-50/30');
+      applyRowVisualState(row, item, state.serviceAnswers[itemId]);
+    }
+
+    function getCriticalProgressStats() {
+      const cleanStats = { total: 0, answered: 0, remaining: 0, unansweredItems: [], bySection: {} };
+      const svcStats = { total: 0, answered: 0, remaining: 0, unansweredItems: [], bySection: {} };
+
+      (AUDIT_DATA.cleaningSections || []).forEach(sec => {
+        if (sec.code === 'G' && !state.hasRestroom) {
+          cleanStats.bySection[sec.code] = { total: 0, answered: 0, remaining: 0 };
+          return;
+        }
+        let secTotal = 0;
+        let secAns = 0;
+        (sec.items || []).forEach(it => {
+          if (!it.isCritical) return;
+          secTotal++;
+          const ans = state.cleaningAnswers[it.id];
+          if (ans && ans.answered) {
+            secAns++;
+          } else {
+            cleanStats.unansweredItems.push({
+              tab: 'cleaning',
+              group: '清潔',
+              section: `${sec.code}.${sec.name}`,
+              id: it.id,
+              num: it.num,
+              text: it.text
+            });
+          }
+        });
+        cleanStats.total += secTotal;
+        cleanStats.answered += secAns;
+        cleanStats.bySection[sec.code] = { total: secTotal, answered: secAns, remaining: secTotal - secAns };
+      });
+      cleanStats.remaining = cleanStats.total - cleanStats.answered;
+
+      (AUDIT_DATA.serviceSections || []).forEach(sec => {
+        let secTotal = 0;
+        let secAns = 0;
+        (sec.items || []).forEach(it => {
+          if (!it.isCritical) return;
+          secTotal++;
+          const ans = state.serviceAnswers[it.id];
+          if (ans && ans.answered) {
+            secAns++;
+          } else {
+            svcStats.unansweredItems.push({
+              tab: 'service',
+              group: '服務',
+              section: `${sec.code}.${sec.name}`,
+              id: it.id,
+              num: it.num,
+              text: it.text
+            });
+          }
+        });
+        svcStats.total += secTotal;
+        svcStats.answered += secAns;
+        svcStats.bySection[sec.code] = { total: secTotal, answered: secAns, remaining: secTotal - secAns };
+      });
+      svcStats.remaining = svcStats.total - svcStats.answered;
+
+      return {
+        cleaning: cleanStats,
+        service: svcStats,
+        total: cleanStats.total + svcStats.total,
+        answered: cleanStats.answered + svcStats.answered,
+        remaining: cleanStats.remaining + svcStats.remaining,
+        allUnanswered: [...cleanStats.unansweredItems, ...svcStats.unansweredItems]
+      };
+    }
+
+    function updateCriticalProgressUI() {
+      const isSelfAudit = state.auditMode === '分店自評';
+      const stats = getCriticalProgressStats();
+
+      // 1. Top Nav Tab Badges
+      const setTabBadge = (elId, grp) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        if (!isSelfAudit || grp.total === 0) {
+          el.classList.add('hidden');
+          return;
+        }
+        el.classList.remove('hidden');
+        if (grp.remaining === 0) {
+          el.textContent = `※${grp.total}/${grp.total}✓`;
+          el.className = 'px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-200 text-emerald-950 leading-none';
+        } else {
+          el.textContent = `※${grp.answered}/${grp.total}`;
+          el.className = 'px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-300 text-amber-950 leading-none';
+        }
+      };
+      setTabBadge('tabCleanCritBadge', stats.cleaning);
+      setTabBadge('tabServiceCritBadge', stats.service);
+
+      // 2. Cleaning & Service Progress Bars
+      const setProgressBar = (barId, textId, fillId, btnId, grp) => {
+        const bar = document.getElementById(barId);
+        const txt = document.getElementById(textId);
+        const fill = document.getElementById(fillId);
+        const btn = document.getElementById(btnId);
+        if (!bar) return;
+        if (!isSelfAudit || grp.total === 0) {
+          bar.classList.add('hidden');
+          return;
+        }
+        bar.classList.remove('hidden');
+        const pct = Math.round((grp.answered / grp.total) * 100);
+        if (fill) {
+          fill.style.width = `${pct}%`;
+          fill.className = grp.remaining === 0
+            ? 'h-full bg-emerald-500 transition-all duration-300'
+            : 'h-full bg-amber-500 transition-all duration-300';
+        }
+        if (grp.remaining === 0) {
+          bar.className = 'rounded-xl border border-emerald-200 bg-emerald-50/90 px-3 py-2.5 space-y-1.5';
+          if (txt) {
+            txt.textContent = `已完成 ${grp.answered} / ${grp.total} 題 ✓ 本頁重點題項已全數檢視完成`;
+            txt.className = 'text-emerald-800';
+          }
+          if (btn) btn.classList.add('hidden');
+        } else {
+          bar.className = 'rounded-xl border border-amber-200 bg-amber-50/90 px-3 py-2.5 space-y-1.5';
+          if (txt) {
+            txt.textContent = `已完成 ${grp.answered} / ${grp.total} 題（尚餘 ${grp.remaining} 題待檢視）`;
+            txt.className = 'text-amber-900';
+          }
+          if (btn) btn.classList.remove('hidden');
+        }
+      };
+      setProgressBar('cleanCriticalProgressBar', 'cleanCriticalProgressText', 'cleanCriticalProgressFill', 'jumpNextCleanCriticalBtn', stats.cleaning);
+      setProgressBar('serviceCriticalProgressBar', 'serviceCriticalProgressText', 'serviceCriticalProgressFill', 'jumpNextServiceCriticalBtn', stats.service);
+
+      // 3. Per-section header badges & nav pills
+      (AUDIT_DATA.cleaningSections || []).forEach(sec => {
+        const s = stats.cleaning.bySection[sec.code] || { total: 0, answered: 0, remaining: 0 };
+        const badge = document.getElementById(`crit-badge-C-${sec.code}`);
+        if (badge) {
+          if (!isSelfAudit || s.total === 0) {
+            badge.classList.add('hidden');
+          } else {
+            badge.classList.remove('hidden');
+            badge.textContent = s.remaining === 0 ? `※ ${s.total}/${s.total} ✓` : `※ ${s.answered}/${s.total}`;
+            badge.className = s.remaining === 0
+              ? 'text-[11px] font-bold bg-emerald-400/25 text-emerald-100 border border-emerald-300/40 px-2 py-0.5 rounded-full'
+              : 'text-[11px] font-bold bg-amber-300 text-amber-950 px-2 py-0.5 rounded-full';
+          }
+        }
+        const pill = document.getElementById(`nav-clean-${sec.code}`);
+        if (pill) {
+          const baseText = `${sec.code}.${sec.name}`;
+          if (isSelfAudit && s.remaining > 0) {
+            pill.innerHTML = `${escapeHtmlStr(baseText)} <span class="ml-1 inline-block px-1.5 py-0.2 rounded-full bg-amber-200 text-amber-900 text-[10px] font-bold">待${s.remaining}</span>`;
+          } else {
+            pill.textContent = baseText;
+          }
+        }
+      });
+
+      (AUDIT_DATA.serviceSections || []).forEach(sec => {
+        const s = stats.service.bySection[sec.code] || { total: 0, answered: 0, remaining: 0 };
+        const badge = document.getElementById(`crit-badge-S-${sec.code}`);
+        if (badge) {
+          if (!isSelfAudit || s.total === 0) {
+            badge.classList.add('hidden');
+          } else {
+            badge.classList.remove('hidden');
+            badge.textContent = s.remaining === 0 ? `※ ${s.total}/${s.total} ✓` : `※ ${s.answered}/${s.total}`;
+            badge.className = s.remaining === 0
+              ? 'text-[11px] font-bold bg-emerald-400/25 text-emerald-100 border border-emerald-300/40 px-2 py-0.5 rounded-full'
+              : 'text-[11px] font-bold bg-amber-300 text-amber-950 px-2 py-0.5 rounded-full';
+          }
+        }
+        const pill = document.getElementById(`nav-svc-${sec.code}`);
+        if (pill) {
+          const baseText = `${sec.code}.${sec.name}`;
+          if (isSelfAudit && s.remaining > 0) {
+            pill.innerHTML = `${escapeHtmlStr(baseText)} <span class="ml-1 inline-block px-1.5 py-0.2 rounded-full bg-amber-200 text-amber-900 text-[10px] font-bold">待${s.remaining}</span>`;
+          } else {
+            pill.textContent = baseText;
+          }
+        }
+      });
+
+      // 4. Summary Tab Reminder Banner
+      const sumAlert = document.getElementById('summaryCriticalAlert');
+      if (sumAlert) {
+        if (!isSelfAudit || stats.remaining === 0) {
+          sumAlert.classList.add('hidden');
+        } else {
+          sumAlert.classList.remove('hidden');
+          const titleEl = document.getElementById('summaryCriticalAlertTitle');
+          const descEl = document.getElementById('summaryCriticalAlertDesc');
+          if (titleEl) titleEl.textContent = `尚有 ${stats.remaining} 題 ※ 重點題尚未檢視`;
+          if (descEl) {
+            const parts = [];
+            if (stats.cleaning.remaining > 0) parts.push(`清潔檢視 ${stats.cleaning.remaining} 題`);
+            if (stats.service.remaining > 0) parts.push(`服務檢視 ${stats.service.remaining} 題`);
+            descEl.textContent = `待檢視分布：${parts.join('、')}。分店自評須完成所有 ※ 重點題項後方可送出。`;
+          }
+        }
       }
+    }
+
+    function jumpToCriticalItem(tabName, itemId) {
+      hideModal();
+      // Directly switch tab (bypassing validateBasicInfo only if already on non-basic, otherwise switchTab validates)
+      if (state.activeTab !== tabName) {
+        switchTab(tabName);
+      }
+      setTimeout(() => {
+        const row = document.getElementById(`row-${itemId}`);
+        if (row) {
+          row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          row.classList.remove('critical-highlight-pulse');
+          void row.offsetWidth;
+          row.classList.add('critical-highlight-pulse');
+          setTimeout(() => row.classList.remove('critical-highlight-pulse'), 2800);
+        }
+      }, 120);
     }
 
     async function syncPhoneCheckFromSheet() {
@@ -3039,9 +3665,12 @@
         card.className = `bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden ${sec.code === 'G' && !state.hasRestroom ? 'hidden' : ''}`;
 
         card.innerHTML = `
-          <div class="theme-cleaning text-white px-4 py-2.5 flex items-center justify-between">
+          <div class="theme-cleaning text-white px-4 py-2.5 flex items-center justify-between gap-2">
             <h3 class="text-sm font-bold">${sec.title}</h3>
-            <span class="text-xs font-bold bg-black/20 px-2.5 py-0.5 rounded-full" id="score-badge-C-${sec.code}">${sec.maxScore} / ${sec.maxScore} 分</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="hidden text-[11px] font-bold bg-amber-300 text-amber-950 px-2 py-0.5 rounded-full" id="crit-badge-C-${sec.code}"></span>
+              <span class="text-xs font-bold bg-black/20 px-2.5 py-0.5 rounded-full" id="score-badge-C-${sec.code}">${sec.maxScore} / ${sec.maxScore} 分</span>
+            </div>
           </div>
           <div class="divide-y divide-stone-100" id="list-C-${sec.code}"></div>
         `;
@@ -3049,10 +3678,7 @@
 
         const listEl = card.querySelector(`#list-C-${sec.code}`);
         sec.items.forEach(item => {
-          const prev = state.cleaningAnswers[item.id];
-          state.cleaningAnswers[item.id] = (prev && typeof prev === 'object')
-            ? { failed: !!prev.failed, note: prev.note || '', photos: Array.isArray(prev.photos) ? prev.photos : [] }
-            : { failed: false, note: '', photos: [] };
+          initOrSyncAnswerState(state.cleaningAnswers, item);
           listEl.appendChild(createChecklistRow(item, 'cleaning', true));
         });
       });
@@ -3067,6 +3693,7 @@
       AUDIT_DATA.serviceSections.forEach(sec => {
         const pill = document.createElement('button');
         pill.type = 'button';
+        pill.id = `nav-svc-${sec.code}`;
         pill.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200';
         pill.textContent = `${sec.code}.${sec.name}`;
         pill.addEventListener('click', () => {
@@ -3078,9 +3705,12 @@
         card.id = `svc-sec-${sec.code}`;
         card.className = 'bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden';
         card.innerHTML = `
-          <div class="theme-service text-white px-4 py-2.5 flex items-center justify-between">
+          <div class="theme-service text-white px-4 py-2.5 flex items-center justify-between gap-2">
             <h3 class="text-sm font-bold">${sec.title}</h3>
-            <span class="text-xs font-bold bg-black/20 px-2.5 py-0.5 rounded-full" id="score-badge-S-${sec.code}">${sec.maxScore} / ${sec.maxScore} 分</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="hidden text-[11px] font-bold bg-amber-300 text-amber-950 px-2 py-0.5 rounded-full" id="crit-badge-S-${sec.code}"></span>
+              <span class="text-xs font-bold bg-black/20 px-2.5 py-0.5 rounded-full" id="score-badge-S-${sec.code}">${sec.maxScore} / ${sec.maxScore} 分</span>
+            </div>
           </div>
           <div class="divide-y divide-stone-100" id="list-S-${sec.code}"></div>
         `;
@@ -3088,10 +3718,7 @@
 
         const listEl = card.querySelector(`#list-S-${sec.code}`);
         sec.items.forEach(item => {
-          const prev = state.serviceAnswers[item.id];
-          state.serviceAnswers[item.id] = (prev && typeof prev === 'object')
-            ? { failed: !!prev.failed, note: prev.note || '', photos: Array.isArray(prev.photos) ? prev.photos : [] }
-            : { failed: false, note: '', photos: [] };
+          initOrSyncAnswerState(state.serviceAnswers, item);
           listEl.appendChild(createChecklistRow(item, 'service', !!item.needsPhoto));
         });
       });
@@ -3113,10 +3740,14 @@
       row.innerHTML = `
         <div class="flex items-start justify-between gap-3">
           <div class="flex-1 min-w-0">
-            <div class="text-[11px] font-semibold text-stone-400 mb-0.5">${item.category} #${item.num} ${photoHint}</div>
+            <div class="text-[11px] font-semibold text-stone-400 mb-0.5 flex flex-wrap items-center gap-1">
+              <span>${item.category} #${item.num}</span>
+              ${photoHint}
+              <span class="unanswered-pill hidden inline-flex items-center px-1.5 py-0.5 rounded bg-amber-100 border border-amber-300 text-amber-800 text-[10px] font-bold">待檢視</span>
+            </div>
             <div class="text-sm text-stone-800 leading-snug">${badgeHtml}${item.text}</div>
           </div>
-          <div class="flex shrink-0 rounded-lg border border-stone-200 overflow-hidden bg-stone-50">
+          <div class="answer-btn-group flex shrink-0 rounded-lg border border-stone-200 overflow-hidden bg-stone-50">
             <button type="button" data-action="pass" class="pass-btn px-3 py-1.5 text-xs font-bold bg-emerald-600 text-white">合格</button>
             <button type="button" data-action="fail" class="fail-btn px-3 py-1.5 text-xs font-bold text-stone-500 hover:bg-stone-100">不合格</button>
           </div>
@@ -3147,24 +3778,25 @@
 
       passBtn.addEventListener('click', () => {
         store[item.id].failed = false;
-        passBtn.className = 'pass-btn px-3 py-1.5 text-xs font-bold bg-emerald-600 text-white';
-        failBtn.className = 'fail-btn px-3 py-1.5 text-xs font-bold text-stone-500 hover:bg-stone-100';
-        defectBox.classList.add('hidden');
-        row.classList.remove('bg-red-50/30');
+        store[item.id].answered = true;
+        store[item.id].userTouched = true;
+        markUnsavedChanges();
+        applyRowVisualState(row, item, store[item.id]);
         recalculateAll();
       });
 
       failBtn.addEventListener('click', () => {
         store[item.id].failed = true;
-        passBtn.className = 'pass-btn px-3 py-1.5 text-xs font-bold text-stone-500 hover:bg-stone-100';
-        failBtn.className = 'fail-btn px-3 py-1.5 text-xs font-bold bg-red-600 text-white';
-        defectBox.classList.remove('hidden');
-        row.classList.add('bg-red-50/30');
+        store[item.id].answered = true;
+        store[item.id].userTouched = true;
+        markUnsavedChanges();
+        applyRowVisualState(row, item, store[item.id]);
         recalculateAll();
       });
 
       noteInput.addEventListener('input', (e) => {
         store[item.id].note = e.target.value;
+        markUnsavedChanges();
       });
 
       if (allowPhoto) {
@@ -3177,18 +3809,14 @@
             store[item.id].photos.push(compressed);
           }
           photoInput.value = '';
+          if (files.length > 0) markUnsavedChanges();
           renderPhotoPreviews(store[item.id].photos, previewEl);
         });
       }
 
-      // Hydrate restored draft state (failed / note / photos) into DOM
-      const curAns = store[item.id] || { failed: false, note: '', photos: [] };
-      if (curAns.failed) {
-        passBtn.className = 'pass-btn px-3 py-1.5 text-xs font-bold text-stone-500 hover:bg-stone-100';
-        failBtn.className = 'fail-btn px-3 py-1.5 text-xs font-bold bg-red-600 text-white';
-        defectBox.classList.remove('hidden');
-        row.classList.add('bg-red-50/30');
-      }
+      // Hydrate current / restored draft state (answered / failed / note / photos) into DOM
+      const curAns = store[item.id] || { failed: false, answered: !isCriticalManualRequired(item), userTouched: false, note: '', photos: [] };
+      applyRowVisualState(row, item, curAns);
       if (curAns.note) {
         noteInput.value = curAns.note;
       }
@@ -3331,6 +3959,7 @@
       ).join('');
 
       const allDed = [...cleanDeductions.map(d => ({ ...d, group: '清潔' })), ...serviceDeductions.map(d => ({ ...d, group: '服務' }))];
+      updateCriticalProgressUI();
       document.getElementById('deductionCountText').textContent = allDed.length;
       const listEl = document.getElementById('deductionSummaryList');
       const previewRegistry = [];
@@ -3423,6 +4052,7 @@
       sigCanvas.addEventListener('pointerdown', (e) => {
         drawing = true;
         state.hasSigned = true;
+        markUnsavedChanges();
         sigCanvas.setPointerCapture(e.pointerId);
         const p = getPos(e);
         sigCtx.beginPath();
@@ -3486,6 +4116,33 @@
 
       if (!validateBasicInfo()) {
         return;
+      }
+
+      // 分店自評：檢核所有適用的 ※ 重點題項皆須親自點選「合格」或「不合格」
+      if (state.auditMode === '分店自評') {
+        const critStats = getCriticalProgressStats();
+        if (critStats.remaining > 0) {
+          const first = critStats.allUnanswered[0];
+          const previewList = critStats.allUnanswered.slice(0, 6).map(u =>
+            `<li>[${u.group}｜${escapeHtmlStr(u.section)}] #${u.num}：${escapeHtmlStr(u.text.length > 28 ? u.text.slice(0, 28) + '…' : u.text)}</li>`
+          ).join('');
+          const moreHtml = critStats.remaining > 6
+            ? `<li class="text-stone-500 list-none mt-1">…以及其餘 ${critStats.remaining - 6} 題待檢視</li>`
+            : '';
+          const parts = [];
+          if (critStats.cleaning.remaining > 0) parts.push(`清潔檢視 <b>${critStats.cleaning.remaining}</b> 題`);
+          if (critStats.service.remaining > 0) parts.push(`服務檢視 <b>${critStats.service.remaining}</b> 題`);
+          showModal('尚有 ※ 重點題項未檢視', `
+            <p class="text-xs text-stone-700 mb-2">「分店自評」須逐一檢視所有 <b>※ 重點題項</b>（點選「合格」或「不合格」）後方可送出。目前尚有 <b class="text-amber-800">${critStats.remaining} 題</b> 未填答（${parts.join('、')}）：</p>
+            <ul class="list-disc pl-5 text-xs text-amber-900 space-y-1 max-h-44 overflow-y-auto bg-amber-50 border border-amber-200 rounded-xl p-2.5">${previewList}${moreHtml}</ul>
+            <div class="pt-2">
+              <button type="button" onclick="jumpToCriticalItem('${first.tab}', '${first.id}')" class="w-full py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition">
+                立即前往第一題待檢視（${first.group}｜${escapeHtmlStr(first.section)} #${first.num}）→
+              </button>
+            </div>
+          `);
+          return;
+        }
       }
 
       const opsRevenue = document.getElementById('svcRevenue').value.trim();
@@ -3692,6 +4349,7 @@
           lastFileName: data.fileName || '',
           lastFileUrl: data.fileUrl || ''
         };
+        clearUnsavedChanges();
         state.lastCheckedDraftKey = '';
         const dst = document.getElementById('draftStatusText');
         if (dst) dst.textContent = '檢視表單支援暫存。提醒您暫存檔僅保留七天，請注意在時限內送出喔！👍';
@@ -3945,6 +4603,7 @@
       renderCleaningOtherPhotos();
       renderServiceOtherPhotos();
       recalculateAll();
+      clearUnsavedChanges();
       updateHeaderMeta();
 
       const dst = document.getElementById('draftStatusText');
@@ -3980,6 +4639,7 @@
         });
         const data = await res.json();
         if (data && data.status === 'success') {
+          clearUnsavedChanges();
           state.lastCheckedDraftKey = `${state.auditMode}|${brand}|${store}|${inspectionDate}`;
           if (dst) dst.textContent = `已暫存於雲端（${data.savedAt || ''}）｜暫存檔僅保留七天，請注意時限！`;
           showModal('暫存草稿成功', `
