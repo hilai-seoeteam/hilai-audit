@@ -17,9 +17,26 @@
     .theme-burgundy-text { color: #6B1D2F; }
     .theme-cleaning { background-color: #8C3347; }
     .theme-service { background-color: #5C4033; }
+    .sig-canvas-wrap {
+      touch-action: none;
+      overscroll-behavior: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
     .sig-canvas {
       touch-action: none;
+      overscroll-behavior: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
       background: repeating-linear-gradient(0deg, transparent, transparent 23px, #f3f4f6 24px);
+    }
+    html.sig-scroll-lock,
+    body.sig-scroll-lock {
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
+      touch-action: none !important;
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -98,9 +115,10 @@
     <div class="max-w-4xl mx-auto px-3 sm:px-5 py-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <h1 class="text-base sm:text-lg font-bold tracking-tight">漢來美食｜服務稽核檢視表</h1>
             <span id="formVersionBadge" class="text-[11px] font-medium px-2 py-0.5 rounded bg-white/15 text-white/90 tracking-wide whitespace-nowrap">20260901版</span>
+            <span id="configSyncBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-white/15 text-white/80 whitespace-nowrap">預設名單</span>
           </div>
           <p class="text-xs text-white/80 mt-0.5" id="headerSubtitle">尚未選擇品牌與分店 ｜ 分店自評</p>
         </div>
@@ -147,7 +165,7 @@
     <div class="bg-amber-50/90 border border-amber-200 rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
       <div class="flex items-center gap-2 min-w-0">
         <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-200/80 text-amber-900 shrink-0">雲端暫存</span>
-        <span id="draftStatusText" class="text-xs text-amber-900 font-medium">檢視表單支援暫存。提醒您暫存檔僅保留七天，請注意在時限內送出喔！👍</span>
+        <span id="draftStatusText" class="text-xs text-amber-900 font-medium leading-relaxed">檢視表單支援暫存。<br>提醒您暫存僅保留七天，請注意在時限內送出喔😉</span>
       </div>
       <div class="flex items-center gap-2 shrink-0 ml-auto">
         <button type="button" id="checkDraftBtn" class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 hover:bg-amber-100 text-xs font-semibold transition">
@@ -229,10 +247,7 @@
             <input type="text" id="topManager" placeholder="請輸入店最高主管姓名" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B1D2F]" />
           </div>
           <div class="sm:col-span-2">
-            <div class="flex items-center justify-between mb-1">
-              <label class="block text-xs font-semibold text-stone-600">報告自動寄送對象（依評鑑方式與品牌分店自動帶入）</label>
-              <span id="configSyncBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-stone-100 text-stone-500">預設名單</span>
-            </div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">報告自動寄送對象（依評鑑方式與品牌分店自動帶入）</label>
             <div id="recipientsPreview" class="rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-xs text-stone-500">
               請先選擇品牌與分店，系統將依檢視模式自動帶入對應通知信箱
             </div>
@@ -505,14 +520,20 @@
 
       <!-- Store Manager Signature -->
       <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 sm:p-5 space-y-3">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-base font-bold theme-burgundy-text">店主管電子簽名簽認 <span class="text-red-600">*</span></h3>
-            <p class="text-xs text-stone-500">請店主管於下方框內以手指或滑鼠親筆簽名</p>
+            <p class="text-xs text-stone-500">請店主管於下方框內親筆簽名；手機或平板操作可點「放大簽名」鎖定畫面書寫</p>
           </div>
-          <button type="button" id="clearSigBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700">
-            清除重簽
-          </button>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="openSigModalBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 theme-burgundy-text border border-rose-200 flex items-center gap-1 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+              <span>放大簽名</span>
+            </button>
+            <button type="button" id="clearSigBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 transition">
+              清除重簽
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -528,7 +549,7 @@
           </div>
         </div>
 
-        <div class="border-2 border-dashed border-stone-300 rounded-xl overflow-hidden bg-white">
+        <div id="sigCanvasWrap" class="sig-canvas-wrap border-2 border-dashed border-stone-300 rounded-xl overflow-hidden bg-white">
           <canvas id="signatureCanvas" class="sig-canvas w-full h-44 block cursor-crosshair"></canvas>
         </div>
       </div>
@@ -545,6 +566,38 @@
     </section>
 
   </main>
+
+  <!-- Expanded Signature Modal (Locked Scroll) -->
+  <div id="signatureModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm items-center justify-center p-2 sm:p-4" style="touch-action: none; overscroll-behavior: none;">
+    <div class="w-full max-w-3xl bg-white rounded-2xl shadow-2xl border border-stone-200 overflow-hidden flex flex-col max-h-[94vh]">
+      <div class="theme-burgundy text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <div class="font-bold text-sm sm:text-base">店主管電子簽名（鎖定畫面模式）</div>
+          <div class="text-[11px] text-white/80">背景捲動已鎖定，請安心以手指或觸控筆簽名</div>
+        </div>
+        <button type="button" id="closeSigModalBtn" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold text-sm flex items-center justify-center shrink-0 transition" aria-label="關閉">✕</button>
+      </div>
+      <div class="p-3 sm:p-4 bg-stone-50 flex-1 flex flex-col gap-2 min-h-0">
+        <div id="modalSigCanvasWrap" class="sig-canvas-wrap border-2 border-dashed border-stone-300 rounded-xl overflow-hidden bg-white shadow-inner flex-1">
+          <canvas id="modalSignatureCanvas" class="sig-canvas w-full h-64 sm:h-80 block cursor-crosshair"></canvas>
+        </div>
+        <p class="text-[11px] text-stone-500 text-center">提示：手機橫放可獲得更寬敞的簽名空間；簽完後請點選「確認套用簽名」。</p>
+      </div>
+      <div class="px-4 py-3 bg-white border-t border-stone-200 flex items-center justify-between gap-2 shrink-0">
+        <button type="button" id="clearModalSigBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 transition">
+          清除重寫
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="cancelModalSigBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-stone-300 hover:bg-stone-50 text-stone-700 transition">
+            取消
+          </button>
+          <button type="button" id="applyModalSigBtn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold theme-burgundy text-white shadow-sm hover:opacity-95 transition">
+            確認套用簽名
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Photo Lightbox Modal -->
   <div id="photoLightboxModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="if(event.target===this) closePhotoLightbox()">
@@ -2426,8 +2479,8 @@
           }
           recalculateAll();
           if (badge) {
-            badge.textContent = '已同步試算表最新設定與題庫';
-            badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold';
+            badge.textContent = '已同步最新設定與題庫';
+            badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-100 border border-emerald-300/40 font-semibold whitespace-nowrap';
           }
         }
       } catch (e) {
@@ -4037,74 +4090,235 @@
       return { cleaningTotal, serviceTotal, totalScore, pestPenalty, cleaningSections: cleanSecResults, serviceSections: serviceSecResults, cleanDeductions, serviceDeductions };
     }
 
-    // Signature Pad
-    let sigCanvas, sigCtx, drawing = false;
-    function initSignaturePad() {
-      sigCanvas = document.getElementById('signatureCanvas');
-      sigCtx = sigCanvas.getContext('2d');
-      resizeSignatureCanvas();
+    // Signature Pad (Inline Anti-Scroll + Expanded Locked Modal)
+    let sigCanvas, sigCtx, drawing = false, activeSigPointerId = null;
+    let modalSigCanvas, modalSigCtx, modalDrawing = false, activeModalPointerId = null, modalHasStroke = false;
 
+    function bindCanvasDrawing(canvas, ctx, hooks) {
       const getPos = (e) => {
-        const rect = sigCanvas.getBoundingClientRect();
+        const rect = canvas.getBoundingClientRect();
         return { x: e.clientX - rect.left, y: e.clientY - rect.top };
       };
 
-      sigCanvas.addEventListener('pointerdown', (e) => {
-        drawing = true;
-        state.hasSigned = true;
-        markUnsavedChanges();
-        sigCanvas.setPointerCapture(e.pointerId);
+      const preventTouchScroll = (e) => {
+        if (e.cancelable) e.preventDefault();
+      };
+      canvas.addEventListener('touchstart', preventTouchScroll, { passive: false });
+      canvas.addEventListener('touchmove', preventTouchScroll, { passive: false });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+        if (hooks.getActiveId() !== null) return; // Ignore palm / secondary finger
+        if (e.cancelable) e.preventDefault();
+        hooks.setActiveId(e.pointerId);
+        hooks.setDrawing(true);
+        hooks.onStrokeStart();
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
         const p = getPos(e);
-        sigCtx.beginPath();
-        sigCtx.moveTo(p.x, p.y);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
       });
 
-      sigCanvas.addEventListener('pointermove', (e) => {
-        if (!drawing) return;
+      canvas.addEventListener('pointermove', (e) => {
+        if (!hooks.isDrawing() || e.pointerId !== hooks.getActiveId()) return;
+        if (e.cancelable) e.preventDefault();
         const p = getPos(e);
-        sigCtx.lineWidth = 2.5;
-        sigCtx.lineCap = 'round';
-        sigCtx.lineJoin = 'round';
-        sigCtx.strokeStyle = '#111827';
-        sigCtx.lineTo(p.x, p.y);
-        sigCtx.stroke();
+        ctx.lineWidth = hooks.lineWidth || 2.5;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#111827';
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
       });
 
-      const stop = () => { drawing = false; };
-      sigCanvas.addEventListener('pointerup', stop);
-      sigCanvas.addEventListener('pointercancel', stop);
+      const stop = (e) => {
+        if (e && hooks.getActiveId() !== null && e.pointerId !== hooks.getActiveId()) return;
+        hooks.setDrawing(false);
+        hooks.setActiveId(null);
+      };
+      canvas.addEventListener('pointerup', stop);
+      canvas.addEventListener('pointercancel', stop);
+      canvas.addEventListener('lostpointercapture', stop);
+    }
+
+    function drawImageContainToCanvas(srcImg, targetCanvas, targetCtx) {
+      if (!srcImg || !srcImg.width || !srcImg.height || !targetCanvas.width || !targetCanvas.height) return;
+      const scale = Math.min(targetCanvas.width / srcImg.width, targetCanvas.height / srcImg.height);
+      const drawW = srcImg.width * scale;
+      const drawH = srcImg.height * scale;
+      const dx = (targetCanvas.width - drawW) / 2;
+      const dy = (targetCanvas.height - drawH) / 2;
+      targetCtx.save();
+      targetCtx.setTransform(1, 0, 0, 1, 0, 0);
+      targetCtx.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
+      targetCtx.drawImage(srcImg, dx, dy, drawW, drawH);
+      targetCtx.restore();
+    }
+
+    function resizeCanvasPreserve(canvas, ctx, hasContent) {
+      if (!canvas || !ctx) return;
+      const ratio = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const targetW = Math.round(rect.width * ratio);
+      const targetH = Math.round(rect.height * ratio);
+      if (canvas.width === targetW && canvas.height === targetH) return;
+      let prevDataUrl = null;
+      if (hasContent && canvas.width > 0 && canvas.height > 0) {
+        try { prevDataUrl = canvas.toDataURL('image/png'); } catch (e) {}
+      }
+      canvas.width = targetW;
+      canvas.height = targetH;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      if (prevDataUrl) {
+        const img = new Image();
+        img.onload = () => drawImageContainToCanvas(img, canvas, ctx);
+        img.src = prevDataUrl;
+      }
+    }
+
+    function initSignaturePad() {
+      sigCanvas = document.getElementById('signatureCanvas');
+      sigCtx = sigCanvas.getContext('2d');
+      modalSigCanvas = document.getElementById('modalSignatureCanvas');
+      modalSigCtx = modalSigCanvas ? modalSigCanvas.getContext('2d') : null;
+      resizeSignatureCanvas();
+
+      // Prevent outer wrapper touch gestures from initiating page scroll
+      const sigWrap = document.getElementById('sigCanvasWrap');
+      if (sigWrap) {
+        const blockWrapScroll = (e) => { if (e.cancelable) e.preventDefault(); };
+        sigWrap.addEventListener('touchstart', blockWrapScroll, { passive: false });
+        sigWrap.addEventListener('touchmove', blockWrapScroll, { passive: false });
+      }
+
+      // Global guard: while actively signing, block document touchmove scrolling (e.g. palm or stray drift)
+      document.addEventListener('touchmove', (e) => {
+        if (drawing || modalDrawing) {
+          if (e.cancelable) e.preventDefault();
+        }
+      }, { passive: false });
+
+      // Inline canvas binding
+      bindCanvasDrawing(sigCanvas, sigCtx, {
+        lineWidth: 2.5,
+        isDrawing: () => drawing,
+        setDrawing: (v) => { drawing = v; },
+        getActiveId: () => activeSigPointerId,
+        setActiveId: (id) => { activeSigPointerId = id; },
+        onStrokeStart: () => {
+          state.hasSigned = true;
+          markUnsavedChanges();
+        }
+      });
 
       document.getElementById('clearSigBtn').addEventListener('click', () => {
         sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
         state.hasSigned = false;
       });
+
+      // Expanded Modal Signature binding
+      if (modalSigCanvas && modalSigCtx) {
+        const modalEl = document.getElementById('signatureModal');
+        const modalWrap = document.getElementById('modalSigCanvasWrap');
+        if (modalWrap) {
+          const blockModalWrapScroll = (e) => { if (e.cancelable) e.preventDefault(); };
+          modalWrap.addEventListener('touchstart', blockModalWrapScroll, { passive: false });
+          modalWrap.addEventListener('touchmove', blockModalWrapScroll, { passive: false });
+        }
+        if (modalEl) {
+          modalEl.addEventListener('touchmove', (e) => {
+            if (e.cancelable) e.preventDefault();
+          }, { passive: false });
+        }
+
+        bindCanvasDrawing(modalSigCanvas, modalSigCtx, {
+          lineWidth: 3.0,
+          isDrawing: () => modalDrawing,
+          setDrawing: (v) => { modalDrawing = v; },
+          getActiveId: () => activeModalPointerId,
+          setActiveId: (id) => { activeModalPointerId = id; },
+          onStrokeStart: () => {
+            modalHasStroke = true;
+          }
+        });
+
+        const openBtn = document.getElementById('openSigModalBtn');
+        const closeBtn = document.getElementById('closeSigModalBtn');
+        const cancelBtn = document.getElementById('cancelModalSigBtn');
+        const clearModalBtn = document.getElementById('clearModalSigBtn');
+        const applyModalBtn = document.getElementById('applyModalSigBtn');
+
+        if (openBtn) openBtn.addEventListener('click', openSignatureModal);
+        if (closeBtn) closeBtn.addEventListener('click', closeSignatureModal);
+        if (cancelBtn) cancelBtn.addEventListener('click', closeSignatureModal);
+        if (clearModalBtn) {
+          clearModalBtn.addEventListener('click', () => {
+            modalSigCtx.clearRect(0, 0, modalSigCanvas.width, modalSigCanvas.height);
+            modalHasStroke = false;
+          });
+        }
+        if (applyModalBtn) {
+          applyModalBtn.addEventListener('click', () => {
+            resizeSignatureCanvas();
+            sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+            if (modalHasStroke && modalSigCanvas.width > 0 && modalSigCanvas.height > 0) {
+              const dataUrl = modalSigCanvas.toDataURL('image/png');
+              const img = new Image();
+              img.onload = () => drawImageContainToCanvas(img, sigCanvas, sigCtx);
+              img.src = dataUrl;
+              state.hasSigned = true;
+              markUnsavedChanges();
+            } else {
+              state.hasSigned = false;
+            }
+            closeSignatureModal();
+          });
+        }
+
+        window.addEventListener('resize', () => {
+          if (modalEl && !modalEl.classList.contains('hidden')) {
+            resizeCanvasPreserve(modalSigCanvas, modalSigCtx, modalHasStroke);
+          }
+        });
+      }
+    }
+
+    function openSignatureModal() {
+      const modalEl = document.getElementById('signatureModal');
+      if (!modalEl || !modalSigCanvas || !modalSigCtx) return;
+      document.documentElement.classList.add('sig-scroll-lock');
+      document.body.classList.add('sig-scroll-lock');
+      modalEl.classList.remove('hidden');
+      modalEl.classList.add('flex');
+      requestAnimationFrame(() => {
+        modalSigCanvas.width = 0; // force fresh dimension sync
+        resizeCanvasPreserve(modalSigCanvas, modalSigCtx, false);
+        modalSigCtx.clearRect(0, 0, modalSigCanvas.width, modalSigCanvas.height);
+        modalHasStroke = Boolean(state.hasSigned);
+        if (state.hasSigned && sigCanvas && sigCanvas.width > 0 && sigCanvas.height > 0) {
+          const dataUrl = sigCanvas.toDataURL('image/png');
+          const img = new Image();
+          img.onload = () => drawImageContainToCanvas(img, modalSigCanvas, modalSigCtx);
+          img.src = dataUrl;
+        }
+      });
+    }
+
+    function closeSignatureModal() {
+      const modalEl = document.getElementById('signatureModal');
+      modalDrawing = false;
+      activeModalPointerId = null;
+      document.documentElement.classList.remove('sig-scroll-lock');
+      document.body.classList.remove('sig-scroll-lock');
+      if (modalEl) {
+        modalEl.classList.add('hidden');
+        modalEl.classList.remove('flex');
+      }
     }
 
     function resizeSignatureCanvas() {
-      if (!sigCanvas) return;
-      const ratio = window.devicePixelRatio || 1;
-      const rect = sigCanvas.getBoundingClientRect();
-      if (rect.width === 0) return;
-      const targetW = Math.round(rect.width * ratio);
-      const targetH = Math.round(rect.height * ratio);
-      if (sigCanvas.width === targetW && sigCanvas.height === targetH) return;
-      let prevDataUrl = null;
-      if (state.hasSigned && sigCanvas.width > 0 && sigCanvas.height > 0) {
-        try { prevDataUrl = sigCanvas.toDataURL('image/png'); } catch (e) {}
-      }
-      sigCanvas.width = targetW;
-      sigCanvas.height = targetH;
-      sigCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      if (prevDataUrl) {
-        const img = new Image();
-        img.onload = () => {
-          sigCtx.save();
-          sigCtx.setTransform(1, 0, 0, 1, 0, 0);
-          sigCtx.drawImage(img, 0, 0, targetW, targetH);
-          sigCtx.restore();
-        };
-        img.src = prevDataUrl;
-      }
+      resizeCanvasPreserve(sigCanvas, sigCtx, state.hasSigned);
     }
 
     async function handleSubmit() {
@@ -4352,7 +4566,7 @@
         clearUnsavedChanges();
         state.lastCheckedDraftKey = '';
         const dst = document.getElementById('draftStatusText');
-        if (dst) dst.textContent = '檢視表單支援暫存。提醒您暫存檔僅保留七天，請注意在時限內送出喔！👍';
+        if (dst) dst.innerHTML = '檢視表單支援暫存。<br>提醒您暫存僅保留七天，請注意在時限內送出喔😉';
         const totalDefects = (calc.cleanDeductions ? calc.cleanDeductions.length : 0)
           + (calc.serviceDeductions ? calc.serviceDeductions.length : 0)
           + (calc.pestPenalty ? 1 : 0);
