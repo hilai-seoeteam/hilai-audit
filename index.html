@@ -293,20 +293,6 @@
             <span id="restroomStatusText" class="text-xs font-semibold text-stone-700">無獨立洗手間 (自動依店別判定)</span>
           </label>
         </div>
-        <div id="cleanCriticalProgressBar" class="hidden rounded-xl border border-amber-200 bg-amber-50/90 px-3 py-2.5 space-y-1.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
-              <span class="inline-block px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-bold">※重點題</span>
-              <span id="cleanCriticalProgressText">已完成 0 / 19 題（分店自評須逐一檢視後方可送出）</span>
-            </div>
-            <button type="button" id="jumpNextCleanCriticalBtn" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold transition shadow-sm">
-              跳至下一題待檢視 ↓
-            </button>
-          </div>
-          <div class="w-full h-1.5 bg-amber-200/80 rounded-full overflow-hidden">
-            <div id="cleanCriticalProgressFill" class="h-full bg-amber-500 transition-all duration-300" style="width: 0%"></div>
-          </div>
-        </div>
         <div id="cleaningSectionNav" class="flex flex-wrap gap-1.5"></div>
       </div>
 
@@ -362,20 +348,6 @@
         <div>
           <h2 class="text-base font-bold text-[#5C4033]">餐廳服務檢視表（佔總分 60%）</h2>
           <p class="text-xs text-stone-500">一般題項扣 5 分、※重點題項扣 8 分；勾選不合格時說明為必填，「服裝儀容」缺失需附照片</p>
-        </div>
-        <div id="serviceCriticalProgressBar" class="hidden rounded-xl border border-amber-200 bg-amber-50/90 px-3 py-2.5 space-y-1.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
-              <span class="inline-block px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-bold">※重點題</span>
-              <span id="serviceCriticalProgressText">已完成 0 / 16 題（分店自評須逐一檢視後方可送出）</span>
-            </div>
-            <button type="button" id="jumpNextServiceCriticalBtn" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold transition shadow-sm">
-              跳至下一題待檢視 ↓
-            </button>
-          </div>
-          <div class="w-full h-1.5 bg-amber-200/80 rounded-full overflow-hidden">
-            <div id="serviceCriticalProgressFill" class="h-full bg-amber-500 transition-all duration-300" style="width: 0%"></div>
-          </div>
         </div>
         <div id="serviceSectionNav" class="flex flex-wrap gap-1.5"></div>
       </div>
@@ -2454,25 +2426,6 @@
 
       // Restroom is locked automatically by brand/store
 
-      // Jump to next unanswered critical item buttons
-      const jumpCleanBtn = document.getElementById('jumpNextCleanCriticalBtn');
-      if (jumpCleanBtn) {
-        jumpCleanBtn.addEventListener('click', () => {
-          const stats = getCriticalProgressStats();
-          if (stats.cleaning.unansweredItems.length > 0) {
-            jumpToCriticalItem('cleaning', stats.cleaning.unansweredItems[0].id);
-          }
-        });
-      }
-      const jumpSvcBtn = document.getElementById('jumpNextServiceCriticalBtn');
-      if (jumpSvcBtn) {
-        jumpSvcBtn.addEventListener('click', () => {
-          const stats = getCriticalProgressStats();
-          if (stats.service.unansweredItems.length > 0) {
-            jumpToCriticalItem('service', stats.service.unansweredItems[0].id);
-          }
-        });
-      }
       const sumJumpBtn = document.getElementById('summaryJumpFirstCriticalBtn');
       if (sumJumpBtn) {
         sumJumpBtn.addEventListener('click', () => {
@@ -3232,44 +3185,6 @@
       };
       setTabBadge('tabCleanCritBadge', stats.cleaning);
       setTabBadge('tabServiceCritBadge', stats.service);
-
-      // 2. Cleaning & Service Progress Bars
-      const setProgressBar = (barId, textId, fillId, btnId, grp) => {
-        const bar = document.getElementById(barId);
-        const txt = document.getElementById(textId);
-        const fill = document.getElementById(fillId);
-        const btn = document.getElementById(btnId);
-        if (!bar) return;
-        if (!isSelfAudit || grp.total === 0) {
-          bar.classList.add('hidden');
-          return;
-        }
-        bar.classList.remove('hidden');
-        const pct = Math.round((grp.answered / grp.total) * 100);
-        if (fill) {
-          fill.style.width = `${pct}%`;
-          fill.className = grp.remaining === 0
-            ? 'h-full bg-emerald-500 transition-all duration-300'
-            : 'h-full bg-amber-500 transition-all duration-300';
-        }
-        if (grp.remaining === 0) {
-          bar.className = 'rounded-xl border border-emerald-200 bg-emerald-50/90 px-3 py-2.5 space-y-1.5';
-          if (txt) {
-            txt.textContent = `已完成 ${grp.answered} / ${grp.total} 題 ✓ 本頁重點題項已全數檢視完成`;
-            txt.className = 'text-emerald-800';
-          }
-          if (btn) btn.classList.add('hidden');
-        } else {
-          bar.className = 'rounded-xl border border-amber-200 bg-amber-50/90 px-3 py-2.5 space-y-1.5';
-          if (txt) {
-            txt.textContent = `已完成 ${grp.answered} / ${grp.total} 題（尚餘 ${grp.remaining} 題待檢視）`;
-            txt.className = 'text-amber-900';
-          }
-          if (btn) btn.classList.remove('hidden');
-        }
-      };
-      setProgressBar('cleanCriticalProgressBar', 'cleanCriticalProgressText', 'cleanCriticalProgressFill', 'jumpNextCleanCriticalBtn', stats.cleaning);
-      setProgressBar('serviceCriticalProgressBar', 'serviceCriticalProgressText', 'serviceCriticalProgressFill', 'jumpNextServiceCriticalBtn', stats.service);
 
       // 3. Per-section header badges & nav pills
       (AUDIT_DATA.cleaningSections || []).forEach(sec => {
