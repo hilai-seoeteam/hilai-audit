@@ -303,18 +303,10 @@
 
       <div id="cleaningItemsContainer" class="space-y-4"></div>
 
-      <!-- Pest & Focus & Special -->
+      <!-- Major Defects & Focus & Special (Cleaning) -->
       <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 sm:p-5 space-y-4">
-        <h3 class="text-sm font-bold text-[#8C3347] border-b border-stone-100 pb-2">害蟲檢視與清潔重點觀察/特殊觀察紀錄</h3>
-        <div class="flex items-center justify-between p-3 rounded-xl bg-amber-50 border border-amber-200">
-          <div>
-            <div class="text-sm font-bold text-stone-800">※ 害蟲檢視：餐廳內未出現環境害蟲（蟑螂、老鼠）</div>
-            <div class="text-xs text-amber-800">若發現環境害蟲，清潔總分直接扣 5 分</div>
-          </div>
-          <button type="button" id="pestToggleBtn" class="px-3.5 py-2 rounded-lg text-xs font-bold border transition bg-emerald-50 text-emerald-700 border-emerald-300">
-            合格 (未發現)
-          </button>
-        </div>
+        <h3 class="text-sm font-bold text-[#8C3347] border-b border-stone-100 pb-2">重大缺失檢視與清潔重點觀察/特殊觀察紀錄</h3>
+        <div id="cleaningMajorDefectsContainer" class="space-y-3"></div>
 
         <div id="cleanFocusContainer" class="space-y-3"></div>
 
@@ -359,9 +351,10 @@
 
       <div id="serviceItemsContainer" class="space-y-4"></div>
 
-      <!-- Service Focus & Special -->
+      <!-- Major Defects & Service Focus & Special -->
       <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 sm:p-5 space-y-4">
-        <h3 class="text-sm font-bold text-[#5C4033] border-b border-stone-100 pb-2">服務重點觀察/特殊觀察紀錄</h3>
+        <h3 class="text-sm font-bold text-[#5C4033] border-b border-stone-100 pb-2">重大缺失檢視與服務重點觀察/特殊觀察紀錄</h3>
+        <div id="serviceMajorDefectsContainer" class="space-y-3"></div>
         <div id="serviceFocusContainer" class="space-y-3"></div>
 
         <div class="space-y-2">
@@ -2176,6 +2169,20 @@
       pendingSwitchTargetMode: '',
       pendingDiscardSwitchToHq: false,
       settings: { formVersion: '20260901版', passThreshold: 70, warnThreshold: 60 },
+      majorDefectItems: {
+        cleaning: [
+          {
+            id: 'M_C_1',
+            num: '1',
+            deduction: 5,
+            needsPhoto: false,
+            text: '害蟲檢視：餐廳內未出現環境害蟲（蟑螂、老鼠）',
+            description: '若發現環境害蟲，清潔總分直接扣 5 分'
+          }
+        ],
+        service: []
+      },
+      majorDefectAnswers: {}, // id -> { failed: bool, note: '', photos: [] }
       focusItems: {
         cleaning: [
           { num: '1', question: '確認清潔用品標示，使用食安公告最新版之標籤？' },
@@ -2223,7 +2230,7 @@
       updateHeaderMeta();
     }
 
-    const CONFIG_SESSION_CACHE_KEY = 'hilai_audit_config_cache_v51';
+    const CONFIG_SESSION_CACHE_KEY = 'hilai_audit_config_cache_v52';
 
     function applyRemoteConfigData(data, fromCache) {
       if (!data || data.status !== 'ok') return;
@@ -2236,6 +2243,13 @@
         state.settings = Object.assign(state.settings, data.settings);
         const vf = document.getElementById('formVersionBadge');
         if (vf && state.settings.formVersion) vf.textContent = state.settings.formVersion;
+      }
+      if (data.majorDefects && (Array.isArray(data.majorDefects.cleaning) || Array.isArray(data.majorDefects.service))) {
+        state.majorDefectItems = {
+          cleaning: Array.isArray(data.majorDefects.cleaning) ? data.majorDefects.cleaning : [],
+          service: Array.isArray(data.majorDefects.service) ? data.majorDefects.service : []
+        };
+        renderMajorDefectItems();
       }
       if (data.focus && ((data.focus.cleaning && data.focus.cleaning.length) || (data.focus.service && data.focus.service.length))) {
         if (data.focus.cleaning && data.focus.cleaning.length) state.focusItems.cleaning = data.focus.cleaning;
@@ -2325,6 +2339,7 @@
 
       renderCleaningSections();
       renderServiceSections();
+      renderMajorDefectItems();
       renderFocusItems();
       bindEvents();
       initSignaturePad();
@@ -2484,20 +2499,7 @@
         });
       }
 
-      // Pest toggle
-      document.getElementById('pestToggleBtn').addEventListener('click', () => {
-        state.pestFailed = !state.pestFailed;
-        const btn = document.getElementById('pestToggleBtn');
-        if (state.pestFailed) {
-          btn.textContent = '不合格 (-5分)';
-          btn.className = 'px-3.5 py-2 rounded-lg text-xs font-bold border transition bg-red-600 text-white border-red-700';
-        } else {
-          btn.textContent = '合格 (未發現)';
-          btn.className = 'px-3.5 py-2 rounded-lg text-xs font-bold border transition bg-emerald-50 text-emerald-700 border-emerald-300';
-        }
-        markUnsavedChanges();
-        recalculateAll();
-      });
+      // Major defects are bound dynamically inside renderMajorDefectItems()
 
       // Modal close
       document.getElementById('closeModalBtn').addEventListener('click', hideModal);
@@ -2743,8 +2745,9 @@
     function resetFormForModeSwitch() {
       state.cleaningAnswers = {};
       state.serviceAnswers = {};
+      state.majorDefectAnswers = {};
       state.pestFailed = false;
-      updatePestButtonUI();
+      renderMajorDefectItems();
       state.storefrontPhoto = '';
       renderStorefrontPhoto();
       state.cleaningOtherPhotos = [];
@@ -3436,6 +3439,147 @@
       ]);
     }
 
+    function renderMajorDefectItems() {
+      const renderGroup = (containerId, list, groupLabel) => {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        const items = Array.isArray(list) ? list : [];
+        if (!items.length) {
+          el.innerHTML = '';
+          el.classList.add('hidden');
+          return;
+        }
+        el.classList.remove('hidden');
+        el.innerHTML = items.map(it => {
+          const ans = state.majorDefectAnswers[it.id] || { failed: false, note: '', photos: [] };
+          const isFailed = !!ans.failed;
+          const photos = Array.isArray(ans.photos) ? ans.photos : [];
+          const cardCls = isFailed
+            ? 'p-3 rounded-xl bg-red-50/70 border border-red-300 space-y-2.5 transition'
+            : 'p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2.5 transition';
+          const btnCls = isFailed
+            ? 'major-toggle-btn min-h-[40px] sm:min-h-[36px] px-3.5 py-2 rounded-lg text-xs font-bold border transition shrink-0 bg-red-600 text-white border-red-700'
+            : 'major-toggle-btn min-h-[40px] sm:min-h-[36px] px-3.5 py-2 rounded-lg text-xs font-bold border transition shrink-0 bg-emerald-50 text-emerald-700 border-emerald-300';
+          const btnText = isFailed ? `不合格 (-${it.deduction}分)` : '合格 (未發現)';
+          const photoHint = it.needsPhoto
+            ? '<span class="text-red-600 font-semibold">須附照片（至少 1 張）</span>'
+            : '<span class="text-stone-500">照片（選填）</span>';
+          const thumbsHtml = photos.map((src, pIdx) => `
+            <div class="relative w-16 h-16 rounded-lg border border-stone-300 bg-white overflow-hidden shrink-0">
+              <img src="${src}" data-major-preview="${escapeHtmlStr(it.id)}" data-photo-idx="${pIdx}" alt="重大缺失照片" class="w-full h-full object-cover cursor-pointer" />
+              <button type="button" data-major-del-photo="${escapeHtmlStr(it.id)}" data-photo-idx="${pIdx}" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/70 text-white text-[10px] leading-none flex items-center justify-center hover:bg-red-600" aria-label="刪除照片">×</button>
+            </div>
+          `).join('');
+          return `
+            <div class="${cardCls}" data-major-card="${escapeHtmlStr(it.id)}">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="min-w-0">
+                  <div class="flex items-center flex-wrap gap-1.5 mb-0.5">
+                    <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-bold">重大缺失 -${it.deduction}分</span>
+                    ${it.needsPhoto ? '<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 text-[10px] font-bold">須附照片</span>' : ''}
+                  </div>
+                  <div class="text-sm font-bold text-stone-800">※ ${escapeHtmlStr(it.text)}</div>
+                  ${it.description ? `<div class="text-xs text-amber-800 mt-0.5">${escapeHtmlStr(it.description)}</div>` : ''}
+                </div>
+                <button type="button" data-major-id="${escapeHtmlStr(it.id)}" class="${btnCls}">${btnText}</button>
+              </div>
+              ${isFailed ? `
+                <div class="pt-2 border-t border-red-200/80 space-y-2">
+                  <input type="text" data-major-note="${escapeHtmlStr(it.id)}" value="${escapeHtmlStr(ans.note || '')}" placeholder="補充說明（選填，留空將帶入預設說明）" class="w-full rounded-lg border border-red-200 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-red-400" />
+                  <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div class="text-[11px]">${photoHint}${photos.length ? ` <span class="text-sky-700 font-semibold">（已上傳 ${photos.length} 張）</span>` : ''}</div>
+                    <label class="cursor-pointer inline-flex items-center min-h-[36px] px-3 py-1.5 rounded-lg bg-white border border-stone-300 text-stone-700 text-xs font-semibold hover:bg-stone-50 transition">
+                      + 上傳照片
+                      <input type="file" data-major-photo="${escapeHtmlStr(it.id)}" accept="image/*" multiple class="hidden" />
+                    </label>
+                  </div>
+                  ${thumbsHtml ? `<div class="flex flex-wrap gap-2">${thumbsHtml}</div>` : ''}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        el.querySelectorAll('.major-toggle-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.majorId;
+            const cur = state.majorDefectAnswers[id] || { failed: false, note: '', photos: [] };
+            state.majorDefectAnswers[id] = {
+              failed: !cur.failed,
+              note: cur.note || '',
+              photos: Array.isArray(cur.photos) ? cur.photos : []
+            };
+            markUnsavedChanges();
+            renderMajorDefectItems();
+            recalculateAll();
+          });
+        });
+
+        el.querySelectorAll('[data-major-note]').forEach(inp => {
+          inp.addEventListener('input', () => {
+            const id = inp.dataset.majorNote;
+            const cur = state.majorDefectAnswers[id] || { failed: true, note: '', photos: [] };
+            cur.note = inp.value;
+            state.majorDefectAnswers[id] = cur;
+            markUnsavedChanges();
+            recalculateAll();
+          });
+        });
+
+        el.querySelectorAll('[data-major-photo]').forEach(inp => {
+          inp.addEventListener('change', async (e) => {
+            const id = inp.dataset.majorPhoto;
+            const files = Array.from(e.target.files || []);
+            if (!files.length) return;
+            const cur = state.majorDefectAnswers[id] || { failed: true, note: '', photos: [] };
+            if (!Array.isArray(cur.photos)) cur.photos = [];
+            for (const file of files) {
+              const compressed = await compressImage(file, 900, 0.72);
+              cur.photos.push(compressed);
+            }
+            state.majorDefectAnswers[id] = cur;
+            inp.value = '';
+            markUnsavedChanges();
+            renderMajorDefectItems();
+            recalculateAll();
+          });
+        });
+
+        el.querySelectorAll('[data-major-del-photo]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.majorDelPhoto;
+            const idx = Number(btn.dataset.photoIdx);
+            const cur = state.majorDefectAnswers[id];
+            if (cur && Array.isArray(cur.photos)) {
+              cur.photos.splice(idx, 1);
+              markUnsavedChanges();
+              renderMajorDefectItems();
+              recalculateAll();
+            }
+          });
+        });
+
+        el.querySelectorAll('[data-major-preview]').forEach(img => {
+          img.addEventListener('click', () => {
+            const id = img.dataset.majorPreview;
+            const idx = Number(img.dataset.photoIdx);
+            const cur = state.majorDefectAnswers[id];
+            const item = items.find(x => x.id === id);
+            if (cur && cur.photos && cur.photos[idx]) {
+              openPhotoLightbox(
+                cur.photos[idx],
+                `[${groupLabel}｜重大缺失] #${item ? item.num : ''} (${idx + 1}/${cur.photos.length})`,
+                cur.note ? `缺失說明：${cur.note}` : (item && item.text ? item.text : '')
+              );
+            }
+          });
+        });
+      };
+
+      renderGroup('cleaningMajorDefectsContainer', (state.majorDefectItems && state.majorDefectItems.cleaning) || [], '清潔');
+      renderGroup('serviceMajorDefectsContainer', (state.majorDefectItems && state.majorDefectItems.service) || [], '服務');
+    }
+
     function renderFocusItems() {
       const renderGroup = (containerId, list, prefix) => {
         const el = document.getElementById(containerId);
@@ -3716,12 +3860,33 @@
         }
       });
 
+      let cleaningMajorPenalty = 0;
+      ((state.majorDefectItems && state.majorDefectItems.cleaning) || []).forEach(it => {
+        const ans = state.majorDefectAnswers[it.id];
+        if (ans && ans.failed) {
+          cleaningMajorPenalty += Number(it.deduction) || 0;
+          cleanDeductions.push({
+            id: it.id,
+            section: '重大缺失',
+            category: '重大缺失檢視',
+            num: it.num,
+            isCritical: true,
+            isMajor: true,
+            deduction: Number(it.deduction) || 0,
+            needsPhoto: !!it.needsPhoto,
+            text: it.text,
+            note: (ans.note || '').trim() || it.description || `現場檢視不合格，扣 ${it.deduction} 分`,
+            photos: Array.isArray(ans.photos) ? ans.photos : []
+          });
+        }
+      });
+      state.pestFailed = cleaningMajorPenalty > 0;
       let cleanBase = state.hasRestroom ? (cleanAFSum + cleanGScore) : (cleanAFSum / 90) * 100;
-      const pestPenalty = state.pestFailed ? 5 : 0;
-      const cleaningTotal = Math.max(0, +(cleanBase - pestPenalty).toFixed(1));
+      const pestPenalty = cleaningMajorPenalty;
+      const cleaningTotal = Math.max(0, +(cleanBase - cleaningMajorPenalty).toFixed(1));
 
       // Service scores
-      let serviceTotal = 0;
+      let serviceBase = 0;
       const serviceSecResults = [];
       const serviceDeductions = [];
 
@@ -3735,11 +3900,33 @@
           }
         });
         const score = Math.max(0, sec.maxScore - ded);
-        serviceTotal += score;
+        serviceBase += score;
         const badge = document.getElementById(`score-badge-S-${sec.code}`);
         if (badge) badge.textContent = `${score} / ${sec.maxScore} 分`;
         serviceSecResults.push({ name: sec.name, max: sec.maxScore, score });
       });
+
+      let serviceMajorPenalty = 0;
+      ((state.majorDefectItems && state.majorDefectItems.service) || []).forEach(it => {
+        const ans = state.majorDefectAnswers[it.id];
+        if (ans && ans.failed) {
+          serviceMajorPenalty += Number(it.deduction) || 0;
+          serviceDeductions.push({
+            id: it.id,
+            section: '重大缺失',
+            category: '重大缺失檢視',
+            num: it.num,
+            isCritical: true,
+            isMajor: true,
+            deduction: Number(it.deduction) || 0,
+            needsPhoto: !!it.needsPhoto,
+            text: it.text,
+            note: (ans.note || '').trim() || it.description || `現場檢視不合格，扣 ${it.deduction} 分`,
+            photos: Array.isArray(ans.photos) ? ans.photos : []
+          });
+        }
+      });
+      const serviceTotal = Math.max(0, +(serviceBase - serviceMajorPenalty).toFixed(1));
 
       const totalScore = +(cleaningTotal * 0.4 + serviceTotal * 0.6).toFixed(1);
 
@@ -3768,11 +3955,11 @@
 
       document.getElementById('sumCleanBreakdown').innerHTML = cleanSecResults.map(s =>
         `<div class="flex justify-between"><span>${s.name}</span><span class="font-semibold">${s.score} / ${s.max}</span></div>`
-      ).join('') + (pestPenalty ? `<div class="flex justify-between text-red-600 font-semibold"><span>害蟲扣分</span><span>-5</span></div>` : '');
+      ).join('') + (cleaningMajorPenalty ? `<div class="flex justify-between text-red-600 font-semibold"><span>重大缺失扣分</span><span>-${cleaningMajorPenalty}</span></div>` : '');
 
       document.getElementById('sumServiceBreakdown').innerHTML = serviceSecResults.map(s =>
         `<div class="flex justify-between"><span>${s.name}</span><span class="font-semibold">${s.score} / ${s.max}</span></div>`
-      ).join('');
+      ).join('') + (serviceMajorPenalty ? `<div class="flex justify-between text-red-600 font-semibold"><span>重大缺失扣分</span><span>-${serviceMajorPenalty}</span></div>` : '');
 
       const allDed = [...cleanDeductions.map(d => ({ ...d, group: '清潔' })), ...serviceDeductions.map(d => ({ ...d, group: '服務' }))];
       updateCriticalProgressUI();
@@ -3850,7 +4037,7 @@
         });
       });
 
-      return { cleaningTotal, serviceTotal, totalScore, pestPenalty, cleaningSections: cleanSecResults, serviceSections: serviceSecResults, cleanDeductions, serviceDeductions };
+      return { cleaningTotal, serviceTotal, totalScore, pestPenalty, cleaningMajorPenalty, serviceMajorPenalty, cleaningSections: cleanSecResults, serviceSections: serviceSecResults, cleanDeductions, serviceDeductions };
     }
 
     // Signature Pad (Inline Anti-Scroll + Expanded Locked Modal)
@@ -4146,15 +4333,15 @@
       // 驗證所有不合格項目的必填說明與照片
       const missingErrors = [];
       calc.cleanDeductions.forEach(d => {
-        const lacksNote = !d.note || !d.note.trim();
-        const lacksPhoto = !d.photos || d.photos.length === 0;
+        const lacksNote = !d.isMajor && (!d.note || !d.note.trim());
+        const lacksPhoto = (d.isMajor ? d.needsPhoto : true) && (!d.photos || d.photos.length === 0);
         if (lacksNote || lacksPhoto) {
           const miss = [lacksNote ? '缺失說明' : '', lacksPhoto ? '缺失照片' : ''].filter(Boolean).join('、');
           missingErrors.push(`<li>[清潔｜${d.section}] #${d.num}：缺少 <b>${miss}</b></li>`);
         }
       });
       calc.serviceDeductions.forEach(d => {
-        const lacksNote = !d.note || !d.note.trim();
+        const lacksNote = !d.isMajor && (!d.note || !d.note.trim());
         const lacksPhoto = d.needsPhoto && (!d.photos || d.photos.length === 0);
         if (lacksNote || lacksPhoto) {
           const miss = [lacksNote ? '缺失說明' : '', lacksPhoto ? '缺失照片' : ''].filter(Boolean).join('、');
@@ -4197,6 +4384,8 @@
           cleaningTotal: calc.cleaningTotal,
           serviceTotal: calc.serviceTotal,
           totalScore: calc.totalScore,
+          cleaningMajorPenalty: calc.cleaningMajorPenalty,
+          serviceMajorPenalty: calc.serviceMajorPenalty,
           pestPenalty: calc.pestPenalty,
           cleaningSections: calc.cleaningSections,
           serviceSections: calc.serviceSections
@@ -4331,8 +4520,7 @@
         const dst = document.getElementById('draftStatusText');
         if (dst) dst.innerHTML = '檢視表單支援暫存。<br>提醒您暫存僅保留七天，請注意在時限內送出喔😉';
         const totalDefects = (calc.cleanDeductions ? calc.cleanDeductions.length : 0)
-          + (calc.serviceDeductions ? calc.serviceDeductions.length : 0)
-          + (calc.pestPenalty ? 1 : 0);
+          + (calc.serviceDeductions ? calc.serviceDeductions.length : 0);
         const addDaysYmd = (ymd, days) => {
           const parts = String(ymd || '').split('-').map(Number);
           const d = (parts.length === 3 && !parts.some(isNaN))
@@ -4448,18 +4636,6 @@
       return !!(inspEl && inspEl.readOnly && inspEl.value.trim());
     }
 
-    function updatePestButtonUI() {
-      const btn = document.getElementById('pestToggleBtn');
-      if (!btn) return;
-      if (state.pestFailed) {
-        btn.textContent = '不合格 (-5分)';
-        btn.className = 'px-3.5 py-2 rounded-lg text-xs font-bold border transition bg-red-600 text-white border-red-700';
-      } else {
-        btn.textContent = '合格 (未發現)';
-        btn.className = 'px-3.5 py-2 rounded-lg text-xs font-bold border transition bg-emerald-50 text-emerald-700 border-emerald-300';
-      }
-    }
-
     function collectDraftPayload() {
       const brand = document.getElementById('brandSelect').value;
       const store = document.getElementById('storeSelect').value;
@@ -4472,11 +4648,16 @@
         answer: (document.getElementById(`serviceFocusAns_${idx}`) || {}).value || '是',
         note: (document.getElementById(`serviceFocusNote_${idx}`) || {}).value || ''
       }));
-      const cleanDefectCount = Object.values(state.cleaningAnswers).filter(a => a && a.failed).length;
-      const serviceDefectCount = Object.values(state.serviceAnswers).filter(a => a && a.failed).length;
+      const cleanMajorFailed = ((state.majorDefectItems && state.majorDefectItems.cleaning) || [])
+        .filter(it => state.majorDefectAnswers[it.id] && state.majorDefectAnswers[it.id].failed).length;
+      const svcMajorFailed = ((state.majorDefectItems && state.majorDefectItems.service) || [])
+        .filter(it => state.majorDefectAnswers[it.id] && state.majorDefectAnswers[it.id].failed).length;
+      const cleanDefectCount = Object.values(state.cleaningAnswers).filter(a => a && a.failed).length + cleanMajorFailed;
+      const serviceDefectCount = Object.values(state.serviceAnswers).filter(a => a && a.failed).length + svcMajorFailed;
       let photoCount = (state.storefrontPhoto ? 1 : 0) + (state.cleaningOtherPhotos || []).length + (state.serviceOtherPhotos || []).length;
       Object.values(state.cleaningAnswers).forEach(a => { if (a && a.failed && a.photos) photoCount += a.photos.length; });
       Object.values(state.serviceAnswers).forEach(a => { if (a && a.failed && a.photos) photoCount += a.photos.length; });
+      Object.values(state.majorDefectAnswers || {}).forEach(a => { if (a && a.failed && a.photos) photoCount += a.photos.length; });
 
       return {
         auditMode: state.auditMode,
@@ -4487,7 +4668,8 @@
         inspector: document.getElementById('inspector').value.trim(),
         dutyManager: document.getElementById('dutyManager').value.trim(),
         topManager: document.getElementById('topManager').value.trim(),
-        pestFailed: !!state.pestFailed,
+        pestFailed: cleanMajorFailed > 0,
+        majorDefectAnswers: state.majorDefectAnswers,
         cleaningAnswers: state.cleaningAnswers,
         serviceAnswers: state.serviceAnswers,
         storefrontPhoto: state.storefrontPhoto || '',
@@ -4531,8 +4713,16 @@
       document.getElementById('dutyManager').value = draft.dutyManager || '';
       document.getElementById('topManager').value = draft.topManager || '';
 
-      state.pestFailed = !!draft.pestFailed;
-      updatePestButtonUI();
+      if (draft.majorDefectAnswers && typeof draft.majorDefectAnswers === 'object') {
+        state.majorDefectAnswers = draft.majorDefectAnswers;
+      } else {
+        state.majorDefectAnswers = {};
+        if (draft.pestFailed) {
+          const firstCleanMajor = (state.majorDefectItems && state.majorDefectItems.cleaning && state.majorDefectItems.cleaning[0]) || { id: 'M_C_1' };
+          state.majorDefectAnswers[firstCleanMajor.id] = { failed: true, note: '', photos: [] };
+        }
+      }
+      renderMajorDefectItems();
 
       state.cleaningAnswers = draft.cleaningAnswers && typeof draft.cleaningAnswers === 'object' ? draft.cleaningAnswers : {};
       state.serviceAnswers = draft.serviceAnswers && typeof draft.serviceAnswers === 'object' ? draft.serviceAnswers : {};
