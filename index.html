@@ -2230,7 +2230,7 @@
       updateHeaderMeta();
     }
 
-    const CONFIG_SESSION_CACHE_KEY = 'hilai_audit_config_cache_v52';
+    const CONFIG_SESSION_CACHE_KEY = 'hilai_audit_config_cache_v53';
 
     function applyRemoteConfigData(data, fromCache) {
       if (!data || data.status !== 'ok') return;
@@ -2261,6 +2261,7 @@
       if (Array.isArray(data.cleaningSections) && data.cleaningSections.length > 0) {
         AUDIT_DATA.cleaningSections = data.cleaningSections;
         renderCleaningSections();
+        syncRestroomByStore();
       }
       if (Array.isArray(data.serviceSections) && data.serviceSections.length > 0) {
         AUDIT_DATA.serviceSections = data.serviceSections;
@@ -2970,22 +2971,35 @@
       box.innerHTML = `<div class="text-xs text-stone-700 leading-relaxed"><span class="font-semibold text-[#6B1D2F]">此報告完成後將寄送給：</span>${names.join('、')}</div>`;
     }
 
+    function isRestroomSection(sec) {
+      if (!sec) return false;
+      if (typeof sec.isRestroom === 'boolean') return sec.isRestroom;
+      return String(sec.name || '').includes('洗手間');
+    }
+
     function syncRestroomByStore() {
       const cfg = getCurrentStoreConfig();
       const hasRestroom = cfg ? !!cfg.hasRestroom : false;
       state.hasRestroom = hasRestroom;
       const toggle = document.getElementById('hasRestroomToggle');
       const label = document.getElementById('restroomStatusText');
+      const restroomSecs = (AUDIT_DATA.cleaningSections || []).filter(isRestroomSection);
+      const restroomLabel = restroomSecs.length
+        ? restroomSecs.map(s => `${s.code}區`).join('、')
+        : '洗手間區';
       if (toggle) toggle.checked = hasRestroom;
       if (label) {
         label.textContent = hasRestroom
-          ? '本店有獨立洗手間 (G區・已自動套用)'
-          : '無獨立洗手間 (G區免評・已自動鎖定)';
+          ? `本店有獨立洗手間 (${restroomLabel}・已自動套用)`
+          : `無獨立洗手間 (${restroomLabel}免評・已自動鎖定)`;
       }
-      const gBlock = document.getElementById('clean-sec-G');
-      if (gBlock) gBlock.classList.toggle('hidden', !hasRestroom);
-      const gNav = document.getElementById('nav-clean-G');
-      if (gNav) gNav.classList.toggle('hidden', !hasRestroom);
+      (AUDIT_DATA.cleaningSections || []).forEach(sec => {
+        if (!isRestroomSection(sec)) return;
+        const block = document.getElementById(`clean-sec-${sec.code}`);
+        if (block) block.classList.toggle('hidden', !hasRestroom);
+        const nav = document.getElementById(`nav-clean-${sec.code}`);
+        if (nav) nav.classList.toggle('hidden', !hasRestroom);
+      });
       recalculateAll();
     }
 
@@ -3147,7 +3161,7 @@
       const svcStats = { total: 0, answered: 0, remaining: 0, unansweredItems: [], bySection: {} };
 
       (AUDIT_DATA.cleaningSections || []).forEach(sec => {
-        if (sec.code === 'G' && !state.hasRestroom) {
+        if (isRestroomSection(sec) && !state.hasRestroom) {
           cleanStats.bySection[sec.code] = { total: 0, answered: 0, remaining: 0 };
           return;
         }
@@ -3612,7 +3626,7 @@
         const pill = document.createElement('button');
         pill.type = 'button';
         pill.id = `nav-clean-${sec.code}`;
-        pill.className = `px-2.5 py-1 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 ${sec.code === 'G' && !state.hasRestroom ? 'hidden' : ''}`;
+        pill.className = `px-2.5 py-1 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 ${isRestroomSection(sec) && !state.hasRestroom ? 'hidden' : ''}`;
         pill.textContent = `${sec.code}.${sec.name}`;
         pill.addEventListener('click', () => {
           document.getElementById(`clean-sec-${sec.code}`).scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -3622,7 +3636,7 @@
         // Section Card
         const card = document.createElement('div');
         card.id = `clean-sec-${sec.code}`;
-        card.className = `bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden ${sec.code === 'G' && !state.hasRestroom ? 'hidden' : ''}`;
+        card.className = `bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden ${isRestroomSection(sec) && !state.hasRestroom ? 'hidden' : ''}`;
 
         card.innerHTML = `
           <div class="theme-cleaning text-white px-4 py-2.5 flex items-center justify-between gap-2">
@@ -3831,32 +3845,38 @@
 
     function recalculateAll() {
       // Cleaning scores
-      let cleanAFSum = 0;
-      let cleanGScore = 0;
+      let cleanNonRestroomSum = 0;
+      let cleanNonRestroomMax = 0;
+      let cleanRestroomSum = 0;
+      let cleanRestroomMax = 0;
       const cleanSecResults = [];
       const cleanDeductions = [];
 
       AUDIT_DATA.cleaningSections.forEach(sec => {
+        const isRestroom = isRestroomSection(sec);
         let ded = 0;
         sec.items.forEach(it => {
           const ans = state.cleaningAnswers[it.id];
           if (ans && ans.failed) {
             ded += it.deduction;
-            if (sec.code !== 'G' || state.hasRestroom) {
+            if (!isRestroom || state.hasRestroom) {
               cleanDeductions.push({ section: `${sec.code}.${sec.name}`, ...it, note: ans.note, photos: ans.photos });
             }
           }
         });
-        const score = Math.max(0, sec.maxScore - ded);
+        const secMax = Number(sec.maxScore) || 0;
+        const score = Math.max(0, secMax - ded);
         const badge = document.getElementById(`score-badge-C-${sec.code}`);
-        if (badge) badge.textContent = `${score} / ${sec.maxScore} 分`;
+        if (badge) badge.textContent = `${score} / ${secMax} 分`;
 
-        if (sec.code === 'G') {
-          cleanGScore = score;
-          cleanSecResults.push({ name: sec.name, max: sec.maxScore, score: state.hasRestroom ? score : '-' });
+        if (isRestroom) {
+          cleanRestroomSum += score;
+          cleanRestroomMax += secMax;
+          cleanSecResults.push({ name: sec.name, max: secMax, score: state.hasRestroom ? score : '-' });
         } else {
-          cleanAFSum += score;
-          cleanSecResults.push({ name: sec.name, max: sec.maxScore, score });
+          cleanNonRestroomSum += score;
+          cleanNonRestroomMax += secMax;
+          cleanSecResults.push({ name: sec.name, max: secMax, score });
         }
       });
 
@@ -3881,7 +3901,10 @@
         }
       });
       state.pestFailed = cleaningMajorPenalty > 0;
-      let cleanBase = state.hasRestroom ? (cleanAFSum + cleanGScore) : (cleanAFSum / 90) * 100;
+      const cleanTotalMax = cleanNonRestroomMax + cleanRestroomMax;
+      let cleanBase = state.hasRestroom
+        ? (cleanTotalMax > 0 ? ((cleanNonRestroomSum + cleanRestroomSum) / cleanTotalMax) * 100 : 0)
+        : (cleanNonRestroomMax > 0 ? (cleanNonRestroomSum / cleanNonRestroomMax) * 100 : 0);
       const pestPenalty = cleaningMajorPenalty;
       const cleaningTotal = Math.max(0, +(cleanBase - cleaningMajorPenalty).toFixed(1));
 
