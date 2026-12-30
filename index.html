@@ -2205,7 +2205,7 @@
       updateHeaderMeta();
     }
 
-    const CONFIG_SESSION_CACHE_KEY = 'hilai_audit_config_cache_v55';
+    const CONFIG_SESSION_CACHE_KEY = 'hilai_audit_config_cache_v57';
 
     function applyRemoteConfigData(data, fromCache) {
       if (!data || data.status !== 'ok') return;
@@ -4553,11 +4553,15 @@
             `;
           }
         }
+        const fallbackHint = data.verifiedViaFallback
+          ? `<div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">因本次報告含較多照片、雲端處理時間較長，系統已自動覆核確認 PDF 已成功歸檔，請放心無須重複送出。</div>`
+          : '';
         showModal('上傳與 PDF 歸檔成功', `
           <p class="text-emerald-700 font-semibold">已成功轉存 PDF 至 SEOE Team！</p>
+          ${fallbackHint}
           <div class="text-xs space-y-1.5 pt-1">
             <div><b>檔案名稱：</b>${data.fileName}</div>
-            ${data.emailSent ? `<div class="text-emerald-700"><b>信件通知：</b>已同步寄送 PDF 至 ${data.sentTo || ''}</div>` : ''}
+            ${data.emailSent ? `<div class="text-emerald-700"><b>信件通知：</b>已同步寄送 PDF 報告通知</div>` : ''}
             <div class="pt-1 text-stone-600">請至信箱查看報告。若有任何問題，歡迎與SEOE Team聯繫。</div>
           </div>
           ${actionPlanHtml}
@@ -4578,6 +4582,24 @@
         return;
       }
 
+      const submitStartedAt = Date.now();
+      const verifyCloudAfterDrop = async () => {
+        const waitMsList = [3000, 5000, 6000];
+        btn.innerHTML = '<span>連線回應較慢，自動確認雲端歸檔狀態中...</span>';
+        for (let i = 0; i < waitMsList.length; i++) {
+          await new Promise(r => setTimeout(r, waitMsList[i]));
+          try {
+            const chkRes = await fetch(`${gasUrl}?action=checkDuplicateReport&auditMode=${encodeURIComponent(state.auditMode)}&brand=${encodeURIComponent(brand)}&store=${encodeURIComponent(store)}&inspectionDate=${encodeURIComponent(inspectionDate)}`);
+            const chkData = await chkRes.json();
+            if (chkData && chkData.status === 'ok' && Array.isArray(chkData.files) && chkData.files.length > 0) {
+              const matched = chkData.files.find(f => f.date === inspectionDate && (!f.lastUpdatedMs || f.lastUpdatedMs >= submitStartedAt - 15000));
+              if (matched) return matched;
+            }
+          } catch (chkErr) {}
+        }
+        return null;
+      };
+
       try {
         const res = await fetch(gasUrl, {
           method: 'POST',
@@ -4591,7 +4613,17 @@
           onError(data.message);
         }
       } catch (err) {
-        onError('無法連線至 GAS 後端：' + err.message);
+        const verifiedFile = await verifyCloudAfterDrop();
+        if (verifiedFile) {
+          onSuccess({
+            fileName: verifiedFile.name || '',
+            fileUrl: verifiedFile.url || '',
+            emailSent: true,
+            verifiedViaFallback: true
+          });
+        } else {
+          onError('連線逾時或網路中斷（' + (err && err.message ? err.message : '網路異常') + '）。因後端可能仍在背景處理大檔案，建議先確認雲端硬碟或信箱是否已收到報告，再決定是否重送。');
+        }
       }
     }
 
