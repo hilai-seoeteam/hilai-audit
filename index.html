@@ -711,44 +711,6 @@
 
   <script id="audit-data" type="application/json">
 {
-  "brandsStores": {
-    "漢來蔬食": [
-      "台北忠孝SOGO店",
-      "台中廣三SOGO店",
-      "台南南紡店",
-      "高雄漢神巨蛋店",
-      "高雄佛館店"
-    ],
-    "樂蔬": [
-      "台中漢神洲際店"
-    ],
-    "漢來上海湯包": [
-      "台北LaLaport南港店",
-      "台北Dream Plaza店",
-      "桃園台茂店",
-      "新竹遠百竹北店",
-      "台中漢神洲際店",
-      "台南南紡店",
-      "台南誠品台南店",
-      "高雄夢時代店"
-    ],
-    "溜溜酸菜魚": [
-      "桃園中壢SOGO店",
-      "高雄SOGO店",
-      "高雄夢時代店"
-    ],
-    "上菜片皮鴨": [
-      "桃園台茂店",
-      "新竹遠百竹北店",
-      "高雄夢時代店"
-    ],
-    "漢來軒": [
-      "台中廣三SOGO店"
-    ],
-    "常粵": [
-      "高雄富民店"
-    ]
-  },
   "cleaningSections": [
     {
       "code": "A",
@@ -2230,7 +2192,7 @@
       updateHeaderMeta();
     }
 
-    const CONFIG_SESSION_CACHE_KEY = 'hilai_audit_config_cache_v53';
+    const CONFIG_SESSION_CACHE_KEY = 'hilai_audit_config_cache_v54';
 
     function applyRemoteConfigData(data, fromCache) {
       if (!data || data.status !== 'ok') return;
@@ -2928,31 +2890,28 @@
       return state.storeConfigs.find(c => c.brand === brand && c.store === store) || null;
     }
 
-    function computeRecipients(cfg) {
-      if (!cfg) return { list: [], tags: [] };
-      const tags = [];
+    function computeRecipientLabels(cfg) {
+      if (!cfg) return [];
+      const names = [];
       const seen = new Set();
-      const addEmails = (role, raw) => {
-        String(raw || '').split(/[,;]+/).map(x => x.trim()).filter(Boolean).forEach(entry => {
-          const m = entry.match(/^(.*?)<([^<>\s]+@[^<>\s]+)>$/);
-          const label = m ? m[1].trim() : '';
-          const email = m ? m[2].trim() : entry.trim();
-          if (!email || !email.includes('@')) return;
-          if (!seen.has(email.toLowerCase())) {
-            seen.add(email.toLowerCase());
-            tags.push({ role, email, label });
-          }
-        });
+      const addLabel = (lbl) => {
+        const s = String(lbl || '').trim();
+        if (s && !seen.has(s)) {
+          seen.add(s);
+          names.push(s);
+        }
       };
       if (state.auditMode === '總部稽核') {
-        addEmails('副總', cfg.vpEmail);
+        (cfg.vpLabels || []).forEach(addLabel);
       }
-      addEmails('品牌主管', cfg.managerEmails);
-      addEmails('分店', cfg.storeEmail);
+      (cfg.managerLabels || []).forEach(addLabel);
+      if (cfg.hasStoreEmail) {
+        addLabel(`${cfg.brand}-${cfg.store}`);
+      }
       if (state.auditMode === '分店自評') {
-        if (cfg.seoeEmail) addEmails('SEOE團隊', cfg.seoeEmail);
+        (cfg.seoeLabels || []).forEach(addLabel);
       }
-      return { list: tags.map(t => t.email), tags };
+      return names;
     }
 
     function updateRecipientsPreview() {
@@ -2960,15 +2919,11 @@
       if (!box) return;
       const cfg = getCurrentStoreConfig();
       if (!cfg) {
-        box.innerHTML = '<span class="text-stone-500">請先選擇品牌與分店，系統將依檢視模式自動帶入對應通知信箱</span>';
+        box.innerHTML = '<span class="text-stone-500">請先選擇品牌與分店，系統將依檢視模式自動帶入對應通知對象</span>';
         return;
       }
-      const { tags } = computeRecipients(cfg);
-      const names = tags.map(t => {
-        if (t.role === '分店') return `${cfg.brand}-${cfg.store}`;
-        return t.label || t.email;
-      });
-      box.innerHTML = `<div class="text-xs text-stone-700 leading-relaxed"><span class="font-semibold text-[#6B1D2F]">此報告完成後將寄送給：</span>${names.join('、')}</div>`;
+      const names = computeRecipientLabels(cfg);
+      box.innerHTML = `<div class="text-xs text-stone-700 leading-relaxed"><span class="font-semibold text-[#6B1D2F]">此報告完成後將寄送給：</span>${names.length ? names.map(escapeHtmlStr).join('、') : '（尚未設定通知對象）'}</div>`;
     }
 
     function isRestroomSection(sec) {
@@ -4400,7 +4355,6 @@
           inspector,
           dutyManager: document.getElementById('dutyManager').value.trim(),
           topManager: document.getElementById('topManager').value.trim(),
-          recipients: computeRecipients(getCurrentStoreConfig()).list.join(', '),
           storefrontPhoto: state.storefrontPhoto || ''
         },
         scores: {
