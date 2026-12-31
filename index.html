@@ -5173,6 +5173,15 @@
     const qbankCooldownMap = {};
     let qbankCooldownTimer = null;
 
+    function getQbankRecipientLabel_(brand, store) {
+      if (state.auditMode === '總部稽核') return 'SEOE 團隊信箱';
+      if (state.auditMode === '品牌主管巡店') {
+        const bmName = (state.bmVerified && state.bmVerified.name) ? state.bmVerified.name : '';
+        return bmName ? `${bmName} 登入信箱` : '品牌主管登入信箱';
+      }
+      return `${brand} ${store} 分店信箱`;
+    }
+
     function updateQbankPdfUI() {
       const btn = document.getElementById('sendQbankPdfBtn');
       const btnText = document.getElementById('sendQbankPdfBtnText');
@@ -5226,7 +5235,7 @@
       btn.disabled = false;
       btn.classList.remove('opacity-65', 'opacity-75');
       btnText.textContent = '紙本題庫 PDF';
-      const targetLabel = isHq ? 'SEOE 團隊信箱' : `${brand} ${store} 分店信箱`;
+      const targetLabel = getQbankRecipientLabel_(brand, store);
       btn.title = `即時同步「${brand} ${store}」最新題庫並寄送至${targetLabel}`;
     }
 
@@ -5234,8 +5243,7 @@
       const modal = document.getElementById('qbankConfirmModal');
       const body = document.getElementById('qbankConfirmBody');
       if (!modal || !body) return;
-      const isHq = state.auditMode === '總部稽核';
-      const targetLabel = isHq ? 'SEOE 團隊信箱' : `${brand} ${store} 分店信箱`;
+      const targetLabel = getQbankRecipientLabel_(brand, store);
       const cfg = (state.storeConfigs || []).find(s => s.brand === brand && s.store === store);
       const hasRestroom = !!(cfg && cfg.hasRestroom);
       const restNote = hasRestroom ? '含獨立洗手間區' : '自動隱藏洗手間區';
@@ -5266,8 +5274,7 @@
       if (!brand || !store) return;
 
       const btn = document.getElementById('sendQbankPdfBtn');
-      const isHq = state.auditMode === '總部稽核';
-      const targetLabel = isHq ? 'SEOE 團隊信箱' : `${brand} ${store} 分店信箱`;
+      const targetLabel = getQbankRecipientLabel_(brand, store);
 
       btn.dataset.sending = '1';
       updateQbankPdfUI();
@@ -5280,7 +5287,8 @@
             action: 'sendQuestionBankPdf',
             brand,
             store,
-            auditMode: state.auditMode
+            auditMode: state.auditMode,
+            bmEmail: (state.auditMode === '品牌主管巡店' && state.bmVerified) ? (state.bmVerified.email || '') : ''
           })
         });
         const data = await res.json();
