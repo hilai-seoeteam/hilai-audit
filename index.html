@@ -2198,6 +2198,7 @@
       pendingDiscardSwitchToHq: false,
       pendingDiscardSwitchToBm: false,
       bmVerified: null, // { name, title, email, allowedBrands, role }
+      remoteConfigLoaded: false,
       settings: { formVersion: '20260901版', passThreshold: 70, warnThreshold: 60 },
       majorDefectItems: {
         cleaning: [
@@ -2312,6 +2313,11 @@
       }
       recalculateAll();
       if (typeof updateQbankPdfUI === 'function') updateQbankPdfUI();
+      if (!fromCache) state.remoteConfigLoaded = true;
+      const bmModalOpen = document.getElementById('bmAuthModal');
+      if (bmModalOpen && !bmModalOpen.classList.contains('hidden') && typeof renderBmGoogleSignInButton === 'function') {
+        renderBmGoogleSignInButton();
+      }
       if (badge) {
         if (fromCache) {
           badge.textContent = '快速載入｜同步更新中...';
@@ -2328,7 +2334,7 @@
       const badge = document.getElementById('configSyncBadge');
       let hasCache = false;
       try {
-        const raw = sessionStorage.getItem(CONFIG_SESSION_CACHE_KEY);
+        const raw = sessionStorage.getItem(CONFIG_SESSION_CACHE_KEY) || localStorage.getItem(CONFIG_SESSION_CACHE_KEY);
         if (raw) {
           const cached = JSON.parse(raw);
           if (cached && cached.status === 'ok' && Array.isArray(cached.stores) && cached.stores.length > 0) {
@@ -2342,10 +2348,15 @@
         const res = await fetch(gasUrl + '?action=getConfig');
         const data = await res.json();
         if (data && data.status === 'ok') {
-          try { sessionStorage.setItem(CONFIG_SESSION_CACHE_KEY, JSON.stringify(data)); } catch (e) {}
+          const serialized = JSON.stringify(data);
+          try { sessionStorage.setItem(CONFIG_SESSION_CACHE_KEY, serialized); } catch (e) {}
+          try { localStorage.setItem(CONFIG_SESSION_CACHE_KEY, serialized); } catch (e) {}
           applyRemoteConfigData(data, false);
+        } else {
+          state.remoteConfigLoaded = true;
         }
       } catch (e) {
+        state.remoteConfigLoaded = true;
         if (badge && !hasCache) {
           badge.textContent = '設定同步失敗，請重新整理';
           badge.className = 'text-[10px] px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-100 border border-amber-300/40 font-semibold whitespace-nowrap';
@@ -5396,6 +5407,14 @@
       if (!container) return;
       const clientId = (state.settings && state.settings.googleOAuthClientId) ? String(state.settings.googleOAuthClientId).trim() : '';
       if (!clientId) {
+        if (!state.remoteConfigLoaded) {
+          if (errEl) errEl.classList.add('hidden');
+          if (loadingHint) {
+            loadingHint.textContent = '正在同步系統設定與 Google 登入元件，請稍候...';
+            loadingHint.classList.remove('hidden');
+          }
+          return;
+        }
         if (loadingHint) loadingHint.classList.add('hidden');
         if (errEl) {
           errEl.textContent = '尚未設定 Google OAuth 用戶端 ID（請於 GAS 指令碼屬性設定 GOOGLE_OAUTH_CLIENT_ID 後重新整理）。';
@@ -5403,6 +5422,7 @@
         }
         return;
       }
+      if (errEl) errEl.classList.add('hidden');
       if (!(window.google && window.google.accounts && window.google.accounts.id)) {
         if (loadingHint) {
           loadingHint.textContent = '載入 Google 登入元件中...';
