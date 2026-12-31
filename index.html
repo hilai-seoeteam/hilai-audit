@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>漢來美食｜餐廳服務稽核線上檢視表</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap');
@@ -197,18 +198,25 @@
         <h2 class="text-base font-bold theme-burgundy-text flex items-center gap-2 border-b border-stone-100 pb-2.5">
           <span>1. 選擇評鑑方式</span>
         </h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <button type="button" data-mode="分店自評" class="mode-btn text-left p-3.5 rounded-xl border-2 border-[#6B1D2F] bg-[#fdf6f7] transition">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-1">
               <span class="font-bold text-[#6B1D2F]">分店自評</span>
-              <span class="text-xs px-2 py-0.5 rounded-full bg-[#6B1D2F] text-white">已選擇</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-[#6B1D2F] text-white shrink-0">已選擇</span>
             </div>
             <p class="text-xs text-stone-600 mt-1">分店於每月 25 日前完成自主檢視與簽認</p>
           </button>
+          <button type="button" data-mode="品牌主管巡店" class="mode-btn text-left p-3.5 rounded-xl border-2 border-stone-200 bg-white hover:border-stone-300 transition">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-bold text-stone-800">品牌主管巡店</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-stone-100 text-stone-500 shrink-0">點擊切換</span>
+            </div>
+            <p class="text-xs text-stone-600 mt-1">品牌主管現場巡店檢視（Google 驗證）</p>
+          </button>
           <button type="button" data-mode="總部稽核" class="mode-btn text-left p-3.5 rounded-xl border-2 border-stone-200 bg-white hover:border-stone-300 transition">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-1">
               <span class="font-bold text-stone-800">總部稽核</span>
-              <span class="text-xs px-2 py-0.5 rounded-full bg-stone-100 text-stone-500">點擊切換</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-stone-100 text-stone-500 shrink-0">點擊切換</span>
             </div>
             <p class="text-xs text-stone-600 mt-1">總部SEOE團隊非預告式稽核</p>
           </button>
@@ -672,6 +680,32 @@
       <div id="modalBody" class="text-sm text-stone-700 space-y-2"></div>
       <div class="pt-2 flex justify-end">
         <button type="button" id="confirmModalBtn" class="min-h-[40px] px-4 py-2 rounded-xl theme-burgundy text-white text-sm font-semibold">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Brand Manager Google Auth Modal (v64) -->
+  <div id="bmAuthModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4 border border-[#e6d2d6]">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-2.5">
+        <h3 class="text-base font-bold text-[#6B1D2F]">品牌主管巡店｜身分驗證</h3>
+        <button type="button" id="closeBmAuthModalBtn" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-500 hover:text-stone-700 text-sm font-bold flex items-center justify-center shrink-0 transition">✕</button>
+      </div>
+      <div id="bmInAppBrowserWarn" class="hidden rounded-xl bg-amber-50 border border-amber-300 p-3 text-xs text-amber-900 space-y-1">
+        <div class="font-bold">⚠️ 偵測到 LINE / App 內建瀏覽器</div>
+        <p class="leading-relaxed">Google 登入安全政策不支援內建瀏覽器，請點選畫面右下角（或右上角）選單，選擇<b>「使用 Safari / Chrome 開啟」</b>後再進行 Google 登入。</p>
+      </div>
+      <p class="text-xs text-stone-600 leading-relaxed">
+        請使用已登錄於「品牌主管清單」的 Google 帳號登入，驗證通過後將自動帶入姓名並鎖定您的管轄品牌。
+      </p>
+      <div id="bmGoogleBtnWrap" class="flex flex-col items-center justify-center min-h-[48px] py-1">
+        <div id="bmGoogleSignInBtn"></div>
+        <div id="bmGoogleLoadingHint" class="text-xs text-stone-400">載入 Google 登入元件中...</div>
+      </div>
+      <div id="bmAuthStatus" class="hidden text-xs text-center font-semibold text-[#6B1D2F]">正在驗證品牌主管身分...</div>
+      <div id="bmAuthError" class="hidden rounded-xl bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-700 leading-relaxed"></div>
+      <div class="pt-1 flex justify-end">
+        <button type="button" id="cancelBmAuthModalBtn" class="min-h-[38px] px-4 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold transition">取消</button>
       </div>
     </div>
   </div>
@@ -2162,6 +2196,8 @@
       hasUnsavedChanges: false,
       pendingSwitchTargetMode: '',
       pendingDiscardSwitchToHq: false,
+      pendingDiscardSwitchToBm: false,
+      bmVerified: null, // { name, title, email, allowedBrands, role }
       settings: { formVersion: '20260901版', passThreshold: 70, warnThreshold: 60 },
       majorDefectItems: {
         cleaning: [
@@ -2196,35 +2232,47 @@
       const prevBrand = keepSelection ? brandSel.value : '';
       const prevStore = keepSelection ? storeSel.value : '';
       brandSel.innerHTML = state.storeConfigs.length ? '<option value="">請選擇品牌</option>' : '<option value="">載入品牌與分店設定中...</option>';
+      const isBm = state.auditMode === '品牌主管巡店' && state.bmVerified;
+      const allowedList = isBm ? (state.bmVerified.allowedBrands || []) : [];
+      const allowAllBm = !isBm || allowedList.length === 0 || allowedList.includes('全部');
       const brandsMap = {};
       state.storeConfigs.forEach(c => {
+        if (!allowAllBm && !allowedList.includes(c.brand)) return;
         if (!brandsMap[c.brand]) brandsMap[c.brand] = [];
         brandsMap[c.brand].push(c.store);
       });
-      Object.keys(brandsMap).forEach(brand => {
+      const brandKeys = Object.keys(brandsMap);
+      brandKeys.forEach(brand => {
         const opt = document.createElement('option');
         opt.value = brand;
         opt.textContent = brand;
         brandSel.appendChild(opt);
       });
-      if (prevBrand && brandsMap[prevBrand]) {
-        brandSel.value = prevBrand;
+      const autoBrand = (prevBrand && brandsMap[prevBrand])
+        ? prevBrand
+        : (isBm && brandKeys.length === 1 ? brandKeys[0] : '');
+      if (autoBrand && brandsMap[autoBrand]) {
+        brandSel.value = autoBrand;
         storeSel.disabled = false;
         storeSel.innerHTML = '<option value="">請選擇分店</option>';
-        brandsMap[prevBrand].forEach(st => {
+        brandsMap[autoBrand].forEach(st => {
           const opt = document.createElement('option');
           opt.value = st;
           opt.textContent = st;
           storeSel.appendChild(opt);
         });
-        if (prevStore && brandsMap[prevBrand].includes(prevStore)) {
+        if (prevStore && brandsMap[autoBrand].includes(prevStore)) {
           storeSel.value = prevStore;
         }
+      } else {
+        brandSel.value = '';
+        storeSel.innerHTML = '<option value="">請先選擇品牌</option>';
+        storeSel.disabled = true;
       }
       updateHeaderMeta();
     }
 
-    const CONFIG_SESSION_CACHE_KEY = 'hilai_audit_config_cache_v57';
+    const CONFIG_SESSION_CACHE_KEY = 'hilai_audit_config_cache_v64';
 
     function applyRemoteConfigData(data, fromCache) {
       if (!data || data.status !== 'ok') return;
@@ -2368,6 +2416,10 @@
             openHqPasscodeModal();
             return;
           }
+          if (targetMode === '品牌主管巡店') {
+            openBmAuthModal();
+            return;
+          }
           applyAuditMode('分店自評', '');
         });
       });
@@ -2408,6 +2460,9 @@
           if (targetMode === '總部稽核') {
             state.pendingDiscardSwitchToHq = true;
             openHqPasscodeModal();
+          } else if (targetMode === '品牌主管巡店') {
+            state.pendingDiscardSwitchToBm = true;
+            openBmAuthModal();
           } else if (targetMode === '分店自評') {
             resetFormForModeSwitch();
             clearUnsavedChanges();
@@ -2793,15 +2848,36 @@
         inspInput.value = verifiedInspector;
         inspInput.readOnly = true;
         inspInput.classList.add('bg-stone-100', 'text-stone-700', 'font-semibold');
-        if (lockBadge) lockBadge.classList.remove('hidden');
+        if (lockBadge) {
+          lockBadge.textContent = '總部密碼已驗證';
+          lockBadge.classList.remove('hidden');
+        }
+        rebuildBrandDropdown(true);
         syncAllRowsForAuditMode();
         setPhoneItemsLocked(true);
+        recalculateAll();
+      } else if (mode === '品牌主管巡店' && verifiedInspector) {
+        inspInput.value = verifiedInspector;
+        inspInput.readOnly = true;
+        inspInput.classList.add('bg-stone-100', 'text-stone-700', 'font-semibold');
+        if (lockBadge) {
+          lockBadge.textContent = 'Google 身分已驗證';
+          lockBadge.classList.remove('hidden');
+        }
+        document.getElementById('phoneCheckDate').value = '';
+        const ps = document.getElementById('phoneSyncStatus');
+        if (ps) ps.textContent = '';
+        renderPhoneCallLogs([]);
+        setPhoneItemsLocked(false);
+        rebuildBrandDropdown(true);
+        syncAllRowsForAuditMode();
         recalculateAll();
       } else {
         inspInput.readOnly = false;
         inspInput.value = '';
         inspInput.classList.remove('bg-stone-100', 'text-stone-700', 'font-semibold');
         if (lockBadge) lockBadge.classList.add('hidden');
+        rebuildBrandDropdown(true);
         document.getElementById('phoneCheckDate').value = '';
         const ps = document.getElementById('phoneSyncStatus');
         if (ps) ps.textContent = '';
@@ -2954,6 +3030,12 @@
       const cfg = getCurrentStoreConfig();
       if (!cfg) {
         box.innerHTML = '<span class="text-stone-500">請先選擇品牌與分店，系統將依檢視模式自動帶入對應通知對象</span>';
+        return;
+      }
+      if (state.auditMode === '品牌主管巡店') {
+        const toLabel = cfg.hasStoreEmail ? `${cfg.brand}-${cfg.store}` : '（尚未設定分店信箱）';
+        const ccList = [...(cfg.managerLabels || []), ...(cfg.seoeLabels || [])].filter(Boolean);
+        box.innerHTML = `<div class="text-xs text-stone-700 leading-relaxed"><span class="font-semibold text-[#6B1D2F]">此報告完成後將寄送給：</span>${escapeHtmlStr(toLabel)}${ccList.length ? ` <span class="text-stone-500">（副本 CC：${ccList.map(escapeHtmlStr).join('、')}）</span>` : ''}</div>`;
         return;
       }
       const names = computeRecipientLabels(cfg);
@@ -4459,6 +4541,18 @@
       }
 
       const btn = document.getElementById('submitAuditBtn');
+      if (state.auditMode === '品牌主管巡店' && calc.cleaningDeductions.length === 0 && calc.serviceDeductions.length === 0 && !calc.pestPenalty) {
+        const proceedPerfect = await confirmDuplicateSubmit('確認送出全數合格報告', `
+          <p class="text-stone-700 text-xs leading-relaxed">本次「<b class="text-[#6B1D2F]">品牌主管巡店</b>」所有題目皆為合格（<b>總成績 100 分、0 項缺失</b>）。</p>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1">
+            <div><b>對象門市：</b>${escapeHtmlStr(brand)} ${escapeHtmlStr(store)}</div>
+            <div><b>巡店日期：</b>${escapeHtmlStr(inspectionDate)}</div>
+          </div>
+          <p class="text-xs text-stone-500">確定要直接送出並寄送報告給分店嗎？</p>
+        `);
+        if (!proceedPerfect) return;
+      }
+
       const submitKey = `${state.auditMode}|${brand}|${store}|${inspectionDate}`;
       const prevSessionSubmit = state.submitHistory[submitKey];
       let userConfirmedDup = false;
@@ -5256,6 +5350,150 @@
         proceedBtn.addEventListener('click', executeSendQuestionBankPdf);
       }
       updateQbankPdfUI();
+    })();
+
+
+    // === 品牌主管巡店：Google 帳號身分驗證（v64）===
+    function isInAppBrowser_() {
+      const ua = navigator.userAgent || '';
+      return /Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(ua);
+    }
+
+    function openBmAuthModal() {
+      const modal = document.getElementById('bmAuthModal');
+      const warn = document.getElementById('bmInAppBrowserWarn');
+      const errEl = document.getElementById('bmAuthError');
+      const statusEl = document.getElementById('bmAuthStatus');
+      if (!modal) return;
+      if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+      if (statusEl) statusEl.classList.add('hidden');
+      if (warn) warn.classList.toggle('hidden', !isInAppBrowser_());
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderBmGoogleSignInButton();
+    }
+
+    function closeBmAuthModal() {
+      state.pendingDiscardSwitchToBm = false;
+      const modal = document.getElementById('bmAuthModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderBmGoogleSignInButton() {
+      const container = document.getElementById('bmGoogleSignInBtn');
+      const loadingHint = document.getElementById('bmGoogleLoadingHint');
+      const errEl = document.getElementById('bmAuthError');
+      if (!container) return;
+      const clientId = (state.settings && state.settings.googleOAuthClientId) ? String(state.settings.googleOAuthClientId).trim() : '';
+      if (!clientId) {
+        if (loadingHint) loadingHint.classList.add('hidden');
+        if (errEl) {
+          errEl.textContent = '尚未設定 Google OAuth 用戶端 ID（請於 GAS 指令碼屬性設定 GOOGLE_OAUTH_CLIENT_ID 後重新整理）。';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+      if (!(window.google && window.google.accounts && window.google.accounts.id)) {
+        if (loadingHint) {
+          loadingHint.textContent = '載入 Google 登入元件中...';
+          loadingHint.classList.remove('hidden');
+        }
+        setTimeout(() => {
+          const modal = document.getElementById('bmAuthModal');
+          if (modal && !modal.classList.contains('hidden')) renderBmGoogleSignInButton();
+        }, 400);
+        return;
+      }
+      if (loadingHint) loadingHint.classList.add('hidden');
+      container.innerHTML = '';
+      window.google.accounts.id.initialize({
+        client_id: clientId,
+        callback: handleBmGoogleCredential,
+        auto_select: false,
+        cancel_on_tap_outside: false
+      });
+      window.google.accounts.id.renderButton(container, {
+        theme: 'outline',
+        size: 'large',
+        text: 'signin_with',
+        shape: 'pill',
+        locale: 'zh-TW',
+        width: 280
+      });
+    }
+
+    async function handleBmGoogleCredential(response) {
+      const errEl = document.getElementById('bmAuthError');
+      const statusEl = document.getElementById('bmAuthStatus');
+      const idToken = response && response.credential ? response.credential : '';
+      if (!idToken) {
+        if (errEl) {
+          errEl.textContent = '未取得 Google 登入憑證，請再試一次。';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+      if (errEl) errEl.classList.add('hidden');
+      if (statusEl) {
+        statusEl.textContent = '正在驗證品牌主管身分...';
+        statusEl.classList.remove('hidden');
+      }
+
+      try {
+        const res = await fetch(GAS_WEBAPP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'verifyBrandManagerGoogle',
+            idToken: idToken
+          })
+        });
+        const data = await res.json();
+        if (data && data.valid && data.name) {
+          const shouldDiscard = !!state.pendingDiscardSwitchToBm;
+          state.bmVerified = {
+            name: data.name,
+            title: data.title || '',
+            email: data.email || '',
+            allowedBrands: Array.isArray(data.allowedBrands) ? data.allowedBrands : ['全部'],
+            role: data.role || '品牌主管'
+          };
+          closeBmAuthModal();
+          if (shouldDiscard) {
+            resetFormForModeSwitch();
+            clearUnsavedChanges();
+          }
+          const displayInspector = data.title && data.role === '品牌主管' ? `${data.name}（${data.title}）` : data.name;
+          applyAuditMode('品牌主管巡店', displayInspector);
+        } else {
+          if (errEl) {
+            errEl.textContent = (data && data.message) || '此 Google 帳號未授權進入品牌主管巡店模式。';
+            errEl.classList.remove('hidden');
+          }
+        }
+      } catch (err) {
+        if (errEl) {
+          errEl.textContent = '無法連線至驗證伺服器，請確認網路連線後再試。';
+          errEl.classList.remove('hidden');
+        }
+      } finally {
+        if (statusEl) statusEl.classList.add('hidden');
+      }
+    }
+
+    (function bindBmAuthModalEvents() {
+      const closeBtn = document.getElementById('closeBmAuthModalBtn');
+      const cancelBtn = document.getElementById('cancelBmAuthModalBtn');
+      if (closeBtn && !closeBtn.dataset.bound) {
+        closeBtn.dataset.bound = '1';
+        closeBtn.addEventListener('click', closeBmAuthModal);
+      }
+      if (cancelBtn && !cancelBtn.dataset.bound) {
+        cancelBtn.dataset.bound = '1';
+        cancelBtn.addEventListener('click', closeBmAuthModal);
+      }
     })();
 
   </script>
