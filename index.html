@@ -5189,7 +5189,7 @@
       if (state.auditMode === '總部稽核') return 'SEOE 團隊信箱';
       if (state.auditMode === '品牌主管巡店') {
         const bmName = (state.bmVerified && state.bmVerified.name) ? state.bmVerified.name : '';
-        return bmName ? `${bmName} 登入信箱` : '品牌主管登入信箱';
+        return bmName ? `${bmName} 品牌主管信箱` : `${brand} 品牌主管信箱`;
       }
       return `${brand} ${store} 分店信箱`;
     }
